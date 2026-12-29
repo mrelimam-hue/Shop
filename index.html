@@ -1,0 +1,2911 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="حسابات الموبايل" />
+  <title>حسابات محل الموبايلات — إدارة المبيعات والصيانة والمخزون</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon.png" />
+  <link rel="apple-touch-icon" href="./icon.png" />
+  <meta name="theme-color" content="#0b6bcb" />
+  <link rel="stylesheet" href="./styles.css" />
+  
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] min-h-full">
+
+  <!-- Desktop / Tablet Shell -->
+  <div class="flex min-h-full">
+
+    <!-- Sidebar (md+) -->
+    <aside class="hidden md:flex md:flex-col md:w-60 shrink-0 bg-[var(--sidebar)] border-l border-[var(--border)] sticky top-0 h-screen">
+      <div class="px-5 py-4 border-b border-[var(--card-border)] flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center shrink-0">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 18h.01"/></svg>
+        </div>
+        <div class="min-w-0">
+          <div id="sidebar-shop-name" class="font-bold text-sm truncate">محل الموبايل</div>
+          <div class="text-xs text-[var(--muted-foreground)]">إدارة الحسابات والصيانة</div>
+        </div>
+      </div>
+      <nav id="desktop-nav" class="p-3 space-y-1 flex-1 overflow-y-auto"></nav>
+      <div class="p-3 border-t border-[var(--card-border)]">
+        <button onclick="openSettingsModal()" class="btn btn-ghost w-full justify-start text-xs">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          الإعدادات والنسخ الاحتياطي
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Sticky Header -->
+      <header class="sticky top-0 z-30 bg-[var(--card)]/95 backdrop-blur border-b border-[var(--border)] safe-top">
+        <div class="max-w-5xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="md:hidden w-8 h-8 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center shrink-0">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 18h.01"/></svg>
+            </div>
+            <div class="min-w-0">
+              <h1 id="header-title" class="text-base font-bold leading-tight truncate">الرئيسية</h1>
+              <p id="header-subtitle" class="text-xs text-[var(--muted-foreground)] truncate">ملخص حسابات اليوم</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="header-primary-btn" class="btn btn-primary btn-sm hidden sm:inline-flex"></button>
+            <button onclick="openSettingsModal()" title="الإعدادات والنسخ الاحتياطي" aria-label="الإعدادات" class="md:hidden w-9 h-9 rounded-lg border border-[var(--border)] bg-[var(--content)] flex items-center justify-center text-[var(--foreground)]">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Storage warning banner (only shown if localStorage blocked) -->
+      <div id="storage-banner" class="hidden max-w-5xl mx-auto w-full px-4 pt-3">
+        <div class="tint-warning rounded-xl px-3.5 py-2 text-xs flex items-center justify-between gap-2">
+          <span>ملاحظة: التخزين المحلي غير متاح حالياً داخل هذه المعاينة — استخدم زر «تصدير نسخة احتياطية» من الإعدادات لحفظ بياناتك.</span>
+        </div>
+      </div>
+
+      <!-- View Content -->
+      <main id="app-content" class="max-w-5xl mx-auto w-full px-3 sm:px-5 pt-4 pb-28 md:pb-10 space-y-4"></main>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Navigation (iOS style) -->
+  <nav id="mobile-nav" class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[var(--card)]/95 backdrop-blur border-t border-[var(--border)] safe-bottom">
+    <div id="mobile-nav-inner" class="grid grid-cols-7 px-0.5 pt-1.5 pb-1"></div>
+  </nav>
+
+  <!-- Modal Container -->
+  <div id="modal-root" class="fixed inset-0 z-50 hidden"></div>
+
+  <!-- Toast Container -->
+  <div id="toast-root" class="fixed top-16 left-1/2 -translate-x-1/2 z-[60] flex flex-col gap-2 items-center pointer-events-none px-4 w-full max-w-sm"></div>
+
+  <!-- Hidden file input for backup import -->
+  <input id="import-file-input" type="file" accept="application/json,.json" class="hidden" />
+
+  <script>
+  (() => {
+    'use strict';
+
+    const STORAGE_KEY = 'mobile_shop_manager_v1';
+    let storageAvailable = true;
+
+    const FAULT_TYPES = [
+      'شاشة',
+      'بطارية',
+      'سوكيت شحن',
+      'بوردة / IC',
+      'سوفت وير',
+      'كاميرا',
+      'صوت / مايك',
+      'مياه / سوائل',
+      'باغة / ظهر',
+      'شبكة / واي فاي',
+      'أخرى'
+    ];
+
+    const DEVICE_BRANDS = [
+      'iPhone',
+      'Samsung',
+      'Xiaomi',
+      'OPPO',
+      'Realme',
+      'Vivo',
+      'Huawei',
+      'Infinix',
+      'Tecno',
+      'Nokia',
+      'أخرى'
+    ];
+
+    const STATUS_META = {
+      received:     { label: 'تم الاستلام', cls: 'tint-muted' },
+      in_progress:  { label: 'قيد الإصلاح', cls: 'tint-primary' },
+      waiting_part: { label: 'انتظار قطعة غيار', cls: 'tint-warning' },
+      ready:        { label: 'جاهز للتسليم', cls: 'tint-success' },
+      delivered:    { label: 'تم التسليم', cls: 'tint-primary' },
+      returned:     { label: 'لم يتم الإصلاح', cls: 'tint-error' }
+    };
+
+    const WARRANTY_OPTIONS = [
+      'بدون ضمان',
+      '7 أيام',
+      '14 يوم',
+      'شهر',
+      '3 شهور',
+      '6 شهور'
+    ];
+
+    const ICONS = {
+      home: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`,
+      sales: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>`,
+      repair: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>`,
+      delivery: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`,
+      stock: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>`,
+      plus: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>`,
+      search: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>`,
+      filter: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>`,
+      phone: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`,
+      whatsapp: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>`,
+      trash: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>`,
+      edit: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>`,
+      receipt: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>`,
+      truck: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>`,
+      close: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>`,
+      wallet: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>`,
+      print: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>`,
+      copy: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`,
+      download: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`,
+      upload: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>`
+    };
+
+    const NAV_ITEMS = [
+      { id: 'home',      label: 'الرئيسية',   icon: ICONS.home,     subtitle: 'ملخص الحسابات والأرباح والمستحقات' },
+      { id: 'sales',     label: 'المبيعات',   icon: ICONS.sales,    subtitle: 'مبيعات الإكسسوار كاش وآجل' },
+      { id: 'purchases', label: 'المشتريات',  icon: ICONS.truck,    subtitle: 'فواتير الشراء وقطع الغيار وحسابات الموردين' },
+      { id: 'repairs',   label: 'الصيانة',    icon: ICONS.repair,   subtitle: 'استلام الأجهزة والبحث وقطع الغيار' },
+      { id: 'delivery',  label: 'التسليم',    icon: ICONS.delivery, subtitle: 'تسليم الأجهزة كاش أو آجل والتحصيل' },
+      { id: 'stock',     label: 'المخزن',     icon: ICONS.stock,    subtitle: 'المخزون (إكسسوارات وقطع غيار) والنواقص' },
+      { id: 'salaries', label: 'الرواتب', icon: ICONS.wallet, subtitle: 'الموظفين والسلف والمرتبات' }
+    ];
+
+    // Utilities
+    const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+    const uid = (p = 'id') => `${p}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+    const toNum = (v) => {
+      const n = Number(v);
+      return Number.isFinite(n) ? n : 0;
+    };
+    const todayISO = () => {
+      const d = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    };
+    const daysAgoISO = (days) => {
+      const d = new Date();
+      d.setDate(d.getDate() - days);
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    };
+    const fmtMoney = (n) => {
+      const val = toNum(n);
+      const cur = state?.settings?.currency || 'ج.م';
+      return `${val.toLocaleString('en-US', { maximumFractionDigits: 2 })} ${cur}`;
+    };
+    const normalizePhoneWA = (phone) => {
+      const digits = String(phone || '').replace(/\D/g, '');
+      if (!digits) return '';
+      if (digits.startsWith('20')) return digits;
+      if (digits.startsWith('0')) return '2' + digits;
+      return digits;
+    };
+
+    // Sample data generator (realistic Egyptian mobile shop)
+    function createSeedState() {
+      const today = todayISO();
+      const y1 = daysAgoISO(1);
+      const y2 = daysAgoISO(2);
+      const y4 = daysAgoISO(4);
+      const y6 = daysAgoISO(6);
+
+      return {
+        employees: [], salaryLog: [],
+        settings: {
+          shopName: 'سمارت موبايل للصيانة والإكسسوار',
+          phone: '01012345678',
+          address: 'شارع عبدالعزيز — وسط البلد',
+          currency: 'ج.م',
+          lowStockThreshold: 3,
+          nextTicketNo: 1007,
+          nextSaleNo: 2005,
+          nextPurchaseNo: 3005
+        },
+        suppliers: [
+          { id: 'sup_1', name: 'شركة النور لقطع الغيار', phone: '01022334455', specialty: 'شاشات وبطاريات آيفون', notes: 'مواعيد التسليم يومياً' },
+          { id: 'sup_2', name: 'توكيل العطار إكسسوارات', phone: '01199887766', specialty: 'شواحن وجرابات وسماعات', notes: 'خصم 5% للجملة' },
+          { id: 'sup_3', name: 'الهدى للبورد والآيسيهات', phone: '01244556677', specialty: 'سوكيتات وآيسيهات شحن', notes: '' }
+        ],
+        inventory: [
+          { id: 'inv_1', name: 'اسكرينة جوريلا iPhone 13/14', kind: 'accessory', category: 'اسكرينات', brandModel: 'iPhone 13 / 14', qty: 18, cost: 25, price: 80, supplierName: 'توكيل العطار إكسسوارات', minQty: 5, sku: 'SCR-13' },
+          { id: 'inv_2', name: 'شاحن أصلي 20W Type-C', kind: 'accessory', category: 'شواحن', brandModel: 'متعدد / iPhone', qty: 7, cost: 260, price: 380, supplierName: 'توكيل العطار إكسسوارات', minQty: 3, sku: 'CHG-20W' },
+          { id: 'inv_3', name: 'جراب سيليكون أصلي S23 Ultra', kind: 'accessory', category: 'جرابات', brandModel: 'Samsung S23 Ultra', qty: 2, cost: 70, price: 150, supplierName: 'توكيل العطار إكسسوارات', minQty: 3, sku: 'CAS-S23U' },
+          { id: 'inv_4', name: 'سماعة بلوتوث TWS AirPro', kind: 'accessory', category: 'سماعات', brandModel: 'متعدد', qty: 5, cost: 310, price: 490, supplierName: 'توكيل العطار إكسسوارات', minQty: 2, sku: 'EAR-TWS' },
+          { id: 'inv_5', name: 'شاشة iPhone 11 GX OLED', kind: 'part', category: 'شاشة', brandModel: 'iPhone 11', qty: 2, cost: 1150, price: 0, supplierName: 'شركة النور لقطع الغيار', minQty: 2, sku: 'PT-IP11-LCD' },
+          { id: 'inv_6', name: 'بطارية iPhone 12 Pro Max', kind: 'part', category: 'بطارية', brandModel: 'iPhone 12 Pro Max', qty: 3, cost: 480, price: 0, supplierName: 'شركة النور لقطع الغيار', minQty: 2, sku: 'PT-IP12PM-BAT' },
+          { id: 'inv_7', name: 'سوكيت شحن Samsung A54', kind: 'part', category: 'سوكيت شحن', brandModel: 'Samsung A54', qty: 6, cost: 95, price: 0, supplierName: 'الهدى للبورد والآيسيهات', minQty: 3, sku: 'PT-A54-CHG' }
+        ],
+        sales: [
+          {
+            id: 'sal_1', saleNo: 2001, date: today, itemId: 'inv_2', itemName: 'شاحن أصلي 20W Type-C',
+            qty: 1, unitCost: 260, unitPrice: 380, discount: 0, total: 380,
+            payType: 'cash', paidAmount: 380, remaining: 0,
+            customerName: 'كريم عادل', customerPhone: '01033445566', notes: '',
+            payments: [{ date: today, amount: 380, note: 'سداد كاش' }]
+          },
+          {
+            id: 'sal_2', saleNo: 2002, date: today, itemId: 'inv_1', itemName: 'اسكرينة جوريلا iPhone 13/14',
+            qty: 2, unitCost: 25, unitPrice: 80, discount: 10, total: 150,
+            payType: 'cash', paidAmount: 150, remaining: 0,
+            customerName: 'عميل نقدي', customerPhone: '', notes: 'تركيب مجاني',
+            payments: [{ date: today, amount: 150, note: 'سداد كاش' }]
+          },
+          {
+            id: 'sal_3', saleNo: 2003, date: y1, itemId: 'inv_4', itemName: 'سماعة بلوتوث TWS AirPro',
+            qty: 1, unitCost: 310, unitPrice: 490, discount: 0, total: 490,
+            payType: 'credit', paidAmount: 200, remaining: 290,
+            customerName: 'محمود سعيد', customerPhone: '01277889900', notes: 'وعد بالسداد آخر الأسبوع',
+            payments: [{ date: y1, amount: 200, note: 'دفعة أولى' }]
+          },
+          {
+            id: 'sal_4', saleNo: 2004, date: y2, itemId: 'inv_3', itemName: 'جراب سيليكون أصلي S23 Ultra',
+            qty: 1, unitCost: 70, unitPrice: 150, discount: 0, total: 150,
+            payType: 'cash', paidAmount: 150, remaining: 0,
+            customerName: 'عميل نقدي', customerPhone: '', notes: '',
+            payments: [{ date: y2, amount: 150, note: 'سداد كاش' }]
+          }
+        ],
+        purchases: [
+          {
+            id: 'pur_1', purchaseNo: 3001, date: y4, kind: 'accessory',
+            supplierName: 'توكيل العطار إكسسوارات', itemId: 'inv_2', itemName: 'شاحن أصلي 20W Type-C',
+            qty: 10, unitCost: 260, total: 2600,
+            payType: 'credit', paidAmount: 1600, remaining: 1000,
+            repairId: null, ticketNo: null, invoiceNo: 'INV-881', notes: 'متبقي ألف جنيه فاتورة رقم 881',
+            payments: [{ date: y4, amount: 1600, note: 'دفعة من الفاتورة' }]
+          },
+          {
+            id: 'pur_2', purchaseNo: 3002, date: y2, kind: 'part',
+            supplierName: 'شركة النور لقطع الغيار', itemId: null, itemName: 'شاشة Samsung S22 Ultra Service Pack',
+            qty: 1, unitCost: 3400, total: 3400,
+            payType: 'cash', paidAmount: 3400, remaining: 0,
+            repairId: 'rep_1', ticketNo: 1001, invoiceNo: 'NR-412', notes: 'مشتراة لصيانة جهاز العميل أحمد حسن',
+            payments: [{ date: y2, amount: 3400, note: 'دفع كاش' }]
+          },
+          {
+            id: 'pur_3', purchaseNo: 3003, date: y1, kind: 'part',
+            supplierName: 'شركة النور لقطع الغيار', itemId: null, itemName: 'بطارية iPhone 13 Pro أصلية',
+            qty: 1, unitCost: 750, total: 750,
+            payType: 'credit', paidAmount: 0, remaining: 750,
+            repairId: 'rep_2', ticketNo: 1002, invoiceNo: 'NR-429', notes: 'آجل على حساب شركة النور',
+            payments: []
+          },
+          {
+            id: 'pur_4', purchaseNo: 3004, date: today, kind: 'part',
+            supplierName: 'الهدى للبورد والآيسيهات', itemId: 'inv_7', itemName: 'سوكيت شحن Samsung A54',
+            qty: 6, unitCost: 95, total: 570,
+            payType: 'cash', paidAmount: 570, remaining: 0,
+            repairId: null, ticketNo: null, invoiceNo: 'HD-105', notes: 'تزويد رصيد المخزن',
+            payments: [{ date: today, amount: 570, note: 'كاش' }]
+          }
+        ],
+        repairs: [
+          {
+            id: 'rep_1', ticketNo: 1001, receivedDate: y2,
+            customerName: 'أحمد حسن', customerPhone: '01066554433',
+            deviceBrand: 'Samsung', deviceModel: 'S22 Ultra',
+            faultType: 'شاشة', faultDesc: 'الشاشة مكسورة والتاتش لا يعمل في الجزء السفلي',
+            accessories: 'جراب أسود', passcode: '1994', conditionNotes: 'خدوش خفيفة في الفريم',
+            status: 'ready', estimatedCost: 4200, deposit: 500,
+            partsUsed: [
+              { id: 'pu_1', source: 'purchase', itemId: null, purchaseId: 'pur_2', partName: 'شاشة Samsung S22 Ultra Service Pack', supplierName: 'شركة النور لقطع الغيار', qty: 1, unitCost: 3400, totalCost: 3400, date: y2 }
+            ],
+            deliveryDate: null, finalPrice: 4200, payType: null, paidAmount: 500, remaining: 3700, warranty: 'شهر',
+            payments: [{ date: y2, amount: 500, note: 'عربون الاستلام' }],
+            notes: 'تم التجربة وكل شيء يعمل ممتاز'
+          },
+          {
+            id: 'rep_2', ticketNo: 1002, receivedDate: y1,
+            customerName: 'منى إبراهيم', customerPhone: '01144228899',
+            deviceBrand: 'iPhone', deviceModel: '13 Pro',
+            faultType: 'بطارية', faultDesc: 'البطارية تفرغ بسرعة ونسبة الصحة 72%',
+            accessories: 'بدون ملحقات', passcode: '0022', conditionNotes: 'حالة ممتازة',
+            status: 'in_progress', estimatedCost: 1150, deposit: 200,
+            partsUsed: [
+              { id: 'pu_2', source: 'purchase', itemId: null, purchaseId: 'pur_3', partName: 'بطارية iPhone 13 Pro أصلية', supplierName: 'شركة النور لقطع الغيار', qty: 1, unitCost: 750, totalCost: 750, date: y1 }
+            ],
+            deliveryDate: null, finalPrice: null, payType: null, paidAmount: 200, remaining: 950, warranty: '3 شهور',
+            payments: [{ date: y1, amount: 200, note: 'عربون الاستلام' }],
+            notes: 'جاري التقفيل والاختبار'
+          },
+          {
+            id: 'rep_3', ticketNo: 1003, receivedDate: today,
+            customerName: 'يوسف طارق', customerPhone: '01233991122',
+            deviceBrand: 'Xiaomi', deviceModel: 'Redmi Note 12',
+            faultType: 'سوكيت شحن', faultDesc: 'الجهاز لا يشحن إلا عند تحريك الكابل',
+            accessories: 'الشريحة فقط', passcode: '', conditionNotes: 'يحتاج تنظيف فلاتة',
+            status: 'ready', estimatedCost: 350, deposit: 0,
+            partsUsed: [
+              { id: 'pu_3', source: 'inventory', itemId: 'inv_7', purchaseId: null, partName: 'سوكيت شحن Samsung A54 (متوافق)', supplierName: 'الهدى للبورد والآيسيهات', qty: 1, unitCost: 95, totalCost: 95, date: today }
+            ],
+            deliveryDate: null, finalPrice: 350, payType: null, paidAmount: 0, remaining: 350, warranty: '14 يوم',
+            payments: [],
+            notes: 'جاهز والعميل تم إبلاغه'
+          },
+          {
+            id: 'rep_4', ticketNo: 1004, receivedDate: y4,
+            customerName: 'مصطفى جمال', customerPhone: '01555667788',
+            deviceBrand: 'iPhone', deviceModel: '11',
+            faultType: 'شاشة', faultDesc: 'كسر في الشاشة الأمامية مع خطوط بيضاء',
+            accessories: 'جراب شفاف', passcode: '4580', conditionNotes: '',
+            status: 'delivered', estimatedCost: 1750, deposit: 300,
+            partsUsed: [
+              { id: 'pu_4', source: 'inventory', itemId: 'inv_5', purchaseId: null, partName: 'شاشة iPhone 11 GX OLED', supplierName: 'شركة النور لقطع الغيار', qty: 1, unitCost: 1150, totalCost: 1150, date: y4 }
+            ],
+            deliveryDate: y2, finalPrice: 1750, payType: 'cash', paidAmount: 1750, remaining: 0, warranty: 'شهر',
+            payments: [
+              { date: y4, amount: 300, note: 'عربون الاستلام' },
+              { date: y2, amount: 1450, note: 'تسليم كاش' }
+            ],
+            notes: ''
+          },
+          {
+            id: 'rep_5', ticketNo: 1005, receivedDate: y6,
+            customerName: 'سارة علي', customerPhone: '01099881122',
+            deviceBrand: 'OPPO', deviceModel: 'Reno 8',
+            faultType: 'بوردة / IC', faultDesc: 'فاصل باور بعد توصيله بشاحن غير أصلي',
+            accessories: 'بدون ملحقات', passcode: '', conditionNotes: 'تم الفحص المبدئي',
+            status: 'delivered', estimatedCost: 950, deposit: 0,
+            partsUsed: [
+              { id: 'pu_5', source: 'purchase', itemId: null, purchaseId: null, partName: 'آيسي باور PM + لحام', supplierName: 'الهدى للبورد والآيسيهات', qty: 1, unitCost: 280, totalCost: 280, date: y4 }
+            ],
+            deliveryDate: y1, finalPrice: 950, payType: 'credit', paidAmount: 450, remaining: 500, warranty: '14 يوم',
+            payments: [{ date: y1, amount: 450, note: 'دفعة عند التسليم (آجل)' }],
+            notes: 'المتبقي 500 ج.م آجل'
+          },
+          {
+            id: 'rep_6', ticketNo: 1006, receivedDate: today,
+            customerName: 'خالد رمضان', customerPhone: '01122110099',
+            deviceBrand: 'iPhone', deviceModel: '14 Pro Max',
+            faultType: 'باغة / ظهر', faultDesc: 'كسر في الظهر الزجاجي فقط',
+            accessories: 'بدون', passcode: '', conditionNotes: 'الكاميرات سليمة',
+            status: 'waiting_part', estimatedCost: 1400, deposit: 400,
+            partsUsed: [],
+            deliveryDate: null, finalPrice: null, payType: null, paidAmount: 400, remaining: 1000, warranty: 'بدون ضمان',
+            payments: [{ date: today, amount: 400, note: 'عربون لحجز الظهر' }],
+            notes: 'تم طلب الظهر من المورد'
+          }
+        ]
+      };
+    }
+
+    // Load / Save state
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createSeedState();
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object') return createSeedState();
+        return {
+          settings: { ...createSeedState().settings, ...(parsed.settings || {}) },
+          suppliers: Array.isArray(parsed.suppliers) ? parsed.suppliers : [],
+          inventory: Array.isArray(parsed.inventory) ? parsed.inventory : [],
+          sales: Array.isArray(parsed.sales) ? parsed.sales : [],
+          purchases: Array.isArray(parsed.purchases) ? parsed.purchases : [],
+          repairs: Array.isArray(parsed.repairs) ? parsed.repairs : [],
+          employees: Array.isArray(parsed.employees) ? parsed.employees : [],
+          salaryLog: Array.isArray(parsed.salaryLog) ? parsed.salaryLog : []
+        };
+      } catch (e) {
+        storageAvailable = false;
+        return createSeedState();
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        storageAvailable = false;
+        document.getElementById('storage-banner')?.classList.remove('hidden');
+      }
+    }
+
+    if (!storageAvailable) {
+      document.getElementById('storage-banner')?.classList.remove('hidden');
+    }
+
+    // UI View State
+    const ui = {
+      tab: 'home',
+      salesFilter: { q: '', payType: 'all', date: '' },
+      repairFilter: { q: '', brand: 'all', faultType: 'all', status: 'all', payType: 'all', dateFrom: '', dateTo: '', showAdvanced: false },
+      deliverySubTab: 'ready', // 'ready' | 'delivered' | 'credit'
+      deliverySearch: '',
+      purchasesSubTab: 'list', // 'list' | 'suppliers'
+      stockSubTab: 'inventory', // 'inventory' | 'suppliers'
+      invFilter: { q: '', kind: 'all', lowOnly: false },
+      purFilter: { q: '', supplier: 'all', kind: 'all', payType: 'all' }
+    };
+
+    // Toast notification
+    function toast(msg, type = 'success') {
+      const root = document.getElementById('toast-root');
+      const el = document.createElement('div');
+      const cls = type === 'error' ? 'tint-error border border-[var(--error)]/30'
+                : type === 'warning' ? 'tint-warning border border-[var(--warning)]/30'
+                : 'tint-success border border-[var(--success)]/30';
+      el.className = `pointer-events-auto rounded-xl px-4 py-2.5 text-xs font-semibold shadow-lg backdrop-blur bg-[var(--card)] text-[var(--foreground)] ${cls} modal-sheet text-center`;
+      el.textContent = msg;
+      root.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2600);
+    }
+
+    // Modal helper
+    function openModal({ title, bodyHTML, footerHTML = '', wide = false, onMount = null }) {
+      const root = document.getElementById('modal-root');
+      root.classList.remove('hidden');
+      root.innerHTML = `
+        <div class="modal-backdrop fixed inset-0 flex items-end sm:items-center justify-center p-0 sm:p-4" id="modal-backdrop">
+          <div class="modal-sheet bg-[var(--card)] border border-[var(--border)] w-full ${wide ? 'sm:max-w-2xl' : 'sm:max-w-lg'} rounded-t-2xl sm:rounded-2xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="px-4 py-3 border-b border-[var(--card-border)] flex items-center justify-between gap-2 shrink-0">
+              <h2 class="text-base font-bold truncate">${esc(title)}</h2>
+              <button type="button" id="modal-close-btn" aria-label="إغلاق" class="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--muted-foreground)] hover:bg-[var(--secondary)]">
+                ${ICONS.close}
+              </button>
+            </div>
+            <div class="p-4 overflow-y-auto flex-1 space-y-3" id="modal-body">${bodyHTML}</div>
+            ${footerHTML ? `<div class="px-4 py-3 border-t border-[var(--card-border)] bg-[var(--card)] flex items-center justify-end gap-2 shrink-0 safe-bottom">${footerHTML}</div>` : `<div class="safe-bottom sm:hidden"></div>`}
+          </div>
+        </div>
+      `;
+      const close = () => closeModal();
+      root.querySelector('#modal-close-btn').onclick = close;
+      root.querySelector('#modal-backdrop').onclick = (e) => {
+        if (e.target.id === 'modal-backdrop') close();
+      };
+      if (onMount) onMount(root);
+    }
+
+    function closeModal() {
+      const root = document.getElementById('modal-root');
+      root.classList.add('hidden');
+      root.innerHTML = '';
+    }
+
+    function confirmAction(message, onConfirm, confirmLabel = 'تأكيد الحذف') {
+      openModal({
+        title: 'تأكيد العملية',
+        bodyHTML: `<p class="text-sm text-[var(--foreground)] leading-relaxed">${esc(message)}</p>`,
+        footerHTML: `
+          <button type="button" class="btn btn-ghost" onclick="window._app.closeModal()">إلغاء</button>
+          <button type="button" id="confirm-yes-btn" class="btn btn-danger">${esc(confirmLabel)}</button>
+        `,
+        onMount: (root) => {
+          root.querySelector('#confirm-yes-btn').onclick = () => {
+            closeModal();
+            onConfirm();
+          };
+        }
+      });
+    }
+
+    function ensureSupplier(name) {
+      const clean = String(name || '').trim();
+      if (!clean) return;
+      const exists = state.suppliers.some((s) => s.name.trim().toLowerCase() === clean.toLowerCase());
+      if (!exists) {
+        state.suppliers.push({ id: uid('sup'), name: clean, phone: '', specialty: '', notes: '' });
+      }
+    }
+
+    function supplierOptionsHTML(selected = '') {
+      const names = new Set(state.suppliers.map((s) => s.name));
+      state.purchases.forEach((p) => { if (p.supplierName) names.add(p.supplierName); });
+      state.inventory.forEach((i) => { if (i.supplierName) names.add(i.supplierName); });
+      return [...names].sort().map((n) => `<option value="${esc(n)}" ${n === selected ? 'selected' : ''}></option>`).join('');
+    }
+
+    function calcRepairPartsCost(r) {
+      return (r.partsUsed || []).reduce((sum, p) => sum + toNum(p.totalCost), 0);
+    }
+
+    // Metrics computation
+    function computeMetrics() {
+      const today = todayISO();
+
+      const salesTotal = state.sales.reduce((s, x) => s + toNum(x.total), 0);
+      const salesToday = state.sales.filter((x) => x.date === today).reduce((s, x) => s + toNum(x.total), 0);
+      const salesCash = state.sales.reduce((s, x) => s + toNum(x.paidAmount), 0);
+      const salesCreditDue = state.sales.reduce((s, x) => s + toNum(x.remaining), 0);
+      const salesProfit = state.sales.reduce((s, x) => s + (toNum(x.total) - toNum(x.unitCost) * toNum(x.qty)), 0);
+
+      const deliveredRepairs = state.repairs.filter((r) => r.status === 'delivered');
+      const repairTotal = deliveredRepairs.reduce((s, r) => s + toNum(r.finalPrice), 0);
+      const repairToday = deliveredRepairs.filter((r) => r.deliveryDate === today).reduce((s, r) => s + toNum(r.finalPrice), 0);
+      const repairPartsCost = deliveredRepairs.reduce((s, r) => s + calcRepairPartsCost(r), 0);
+      const repairProfit = repairTotal - repairPartsCost;
+      const repairCreditDue = deliveredRepairs.reduce((s, r) => s + toNum(r.remaining), 0);
+      const repairDepositsOpen = state.repairs.filter((r) => r.status !== 'delivered' && r.status !== 'returned').reduce((s, r) => s + toNum(r.paidAmount), 0);
+
+      const purchasesTotal = state.purchases.reduce((s, p) => s + toNum(p.total), 0);
+      const purchasesPaid = state.purchases.reduce((s, p) => s + toNum(p.paidAmount), 0);
+      const supplierDebt = state.purchases.reduce((s, p) => s + toNum(p.remaining), 0);
+
+      const readyCount = state.repairs.filter((r) => r.status === 'ready').length;
+      const activeRepairsCount = state.repairs.filter((r) => !['delivered', 'returned'].includes(r.status)).length;
+      const lowStockCount = state.inventory.filter((i) => toNum(i.qty) <= toNum(i.minQty || state.settings.lowStockThreshold || 3)).length;
+      const stockValue = state.inventory.reduce((s, i) => s + toNum(i.qty) * toNum(i.cost), 0);
+
+      const customerReceivables = salesCreditDue + repairCreditDue;
+      const salariesPaid = (state.salaryLog || []).filter((x) => x.type === 'salary' || x.type === 'advance').reduce((s, x) => s + toNum(x.amount), 0);
+      const netProfit = salesProfit + repairProfit - salariesPaid;
+
+      return {
+        salesTotal, salesToday, salesCash, salesCreditDue, salesProfit,
+        repairTotal, repairToday, repairPartsCost, repairProfit, repairCreditDue, repairDepositsOpen,
+        purchasesTotal, purchasesPaid, supplierDebt,
+        readyCount, activeRepairsCount, lowStockCount, stockValue,
+        customerReceivables, netProfit
+      };
+    }
+
+    // Navigation rendering
+    function renderNav() {
+      const m = computeMetrics();
+      const desktop = document.getElementById('desktop-nav');
+      const mobile = document.getElementById('mobile-nav-inner');
+      document.getElementById('sidebar-shop-name').textContent = state.settings.shopName;
+
+      desktop.innerHTML = NAV_ITEMS.map((item) => {
+        const active = ui.tab === item.id;
+        const badge = item.id === 'delivery' && m.readyCount > 0 ? m.readyCount
+                    : item.id === 'stock' && m.lowStockCount > 0 ? m.lowStockCount
+                    : 0;
+        return `
+          <button onclick="window._app.setTab('${item.id}')"
+            class="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold transition ${active ? 'tint-primary' : 'text-[var(--foreground)] hover:bg-[var(--secondary)]'}">
+            <span class="flex items-center gap-2.5">${item.icon}<span>${item.label}</span></span>
+            ${badge ? `<span class="text-xs px-2 py-0.5 rounded-full ${item.id === 'delivery' ? 'tint-success' : 'tint-warning'} tabular">${badge}</span>` : ''}
+          </button>
+        `;
+      }).join('');
+
+      mobile.innerHTML = NAV_ITEMS.map((item) => {
+        const active = ui.tab === item.id;
+        const badge = item.id === 'delivery' && m.readyCount > 0 ? m.readyCount
+                    : item.id === 'stock' && m.lowStockCount > 0 ? m.lowStockCount
+                    : 0;
+        return `
+          <button onclick="window._app.setTab('${item.id}')"
+            class="relative flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl transition ${active ? 'text-[var(--primary)] font-bold' : 'text-[var(--muted-foreground)]'}">
+            <span class="relative">${item.icon}
+              ${badge ? `<span class="absolute -top-1.5 -left-2.5 min-w-[18px] h-[18px] px-1 rounded-full text-xs leading-[18px] text-center font-bold ${item.id === 'delivery' ? 'bg-[var(--success)]' : 'bg-[var(--warning)]'} text-[var(--primary-foreground)] tabular">${badge}</span>` : ''}
+            </span>
+            <span class="text-xs leading-tight">${item.label}</span>
+          </button>
+        `;
+      }).join('');
+
+      const activeItem = NAV_ITEMS.find((n) => n.id === ui.tab) || NAV_ITEMS[0];
+      document.getElementById('header-title').textContent = activeItem.label;
+      document.getElementById('header-subtitle').textContent = activeItem.subtitle;
+
+      const hBtn = document.getElementById('header-primary-btn');
+      if (ui.tab === 'sales') {
+        hBtn.classList.remove('hidden'); hBtn.classList.add('sm:inline-flex');
+        hBtn.innerHTML = `${ICONS.plus}<span>بيع إكسسوار</span>`;
+        hBtn.onclick = () => openSaleModal();
+      } else if (ui.tab === 'purchases') {
+        hBtn.classList.remove('hidden'); hBtn.classList.add('sm:inline-flex');
+        if (ui.purchasesSubTab === 'suppliers') {
+          hBtn.innerHTML = `${ICONS.plus}<span>إضافة مورد</span>`;
+          hBtn.onclick = () => openSupplierModal();
+        } else {
+          hBtn.innerHTML = `${ICONS.plus}<span>شراء / فاتورة مورد</span>`;
+          hBtn.onclick = () => openPurchaseModal();
+        }
+      } else if (ui.tab === 'repairs') {
+        hBtn.classList.remove('hidden'); hBtn.classList.add('sm:inline-flex');
+        hBtn.innerHTML = `${ICONS.plus}<span>استلام جهاز</span>`;
+        hBtn.onclick = () => openRepairModal();
+      } else if (ui.tab === 'delivery') {
+        hBtn.classList.remove('hidden'); hBtn.classList.add('sm:inline-flex');
+        hBtn.innerHTML = `${ICONS.plus}<span>استلام صيانة</span>`;
+        hBtn.onclick = () => openRepairModal();
+      } else if (ui.tab === 'salaries') {
+        hBtn.classList.remove('hidden'); hBtn.classList.add('sm:inline-flex');
+        hBtn.innerHTML = `${ICONS.plus}<span>موظف جديد</span>`;
+        hBtn.onclick = () => openEmployeeModal();
+      } else if (ui.tab === 'stock') {
+        hBtn.classList.remove('hidden'); hBtn.classList.add('sm:inline-flex');
+        hBtn.innerHTML = `${ICONS.plus}<span>إضافة صنف للمخزون</span>`;
+        hBtn.onclick = () => openInventoryModal();
+      } else {
+        hBtn.classList.remove('hidden'); hBtn.classList.add('sm:inline-flex');
+        hBtn.innerHTML = `${ICONS.plus}<span>استلام جهاز</span>`;
+        hBtn.onclick = () => openRepairModal();
+      }
+    }
+
+    function setTab(tab) {
+      ui.tab = tab;
+      render();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    // ============ RENDER VIEWS ============
+
+    function renderHome() {
+      const m = computeMetrics();
+      const todaySalesCount = state.sales.filter((x) => x.date === todayISO()).length;
+      const readyList = state.repairs.filter((r) => r.status === 'ready').slice(0, 4);
+      const creditSales = state.sales.filter((s) => toNum(s.remaining) > 0);
+      const creditRepairs = state.repairs.filter((r) => r.status === 'delivered' && toNum(r.remaining) > 0);
+
+      return `
+        <!-- Quick Actions (thumb-friendly for iPhone) -->
+        <section class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <button onclick="window._app.openSaleModal()" class="btn btn-primary w-full py-3 flex-col gap-1 min-h-[68px]">
+            ${ICONS.sales}
+            <span class="text-xs font-bold">بيع إكسسوار</span>
+          </button>
+          <button onclick="window._app.openRepairModal()" class="btn btn-secondary w-full py-3 flex-col gap-1 min-h-[68px]">
+            ${ICONS.repair}
+            <span class="text-xs font-bold">استلام جهاز صيانة</span>
+          </button>
+          <button onclick="window._app.openPurchaseModal()" class="btn btn-secondary w-full py-3 flex-col gap-1 min-h-[68px]">
+            ${ICONS.truck}
+            <span class="text-xs font-bold">شراء / قطع غيار</span>
+          </button>
+          <button onclick="window._app.setTab('delivery')" class="btn btn-secondary w-full py-3 flex-col gap-1 min-h-[68px] relative">
+            ${ICONS.delivery}
+            <span class="text-xs font-bold">التسليم (${m.readyCount})</span>
+          </button>
+        </section>
+
+        <!-- Primary KPIs -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 space-y-1">
+            <div class="text-xs text-[var(--muted-foreground)]">مبيعات الإكسسوار اليوم</div>
+            <div class="text-lg font-bold tabular">${fmtMoney(m.salesToday)}</div>
+            <div class="text-xs text-[var(--muted-foreground)] tabular">الإجمالي: ${fmtMoney(m.salesTotal)} (${todaySalesCount} اليوم)</div>
+          </div>
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 space-y-1">
+            <div class="text-xs text-[var(--muted-foreground)]">دخل الصيانة المسلمة</div>
+            <div class="text-lg font-bold tabular">${fmtMoney(m.repairTotal)}</div>
+            <div class="text-xs text-[var(--muted-foreground)] tabular">اليوم: ${fmtMoney(m.repairToday)} · قيد العمل: ${m.activeRepairsCount}</div>
+          </div>
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 space-y-1">
+            <div class="text-xs text-[var(--muted-foreground)]">صافي الربح التقديري</div>
+            <div class="text-lg font-bold tabular text-[var(--success)]">${fmtMoney(m.netProfit)}</div>
+            <div class="text-xs text-[var(--muted-foreground)] tabular">إكسسوار: ${fmtMoney(m.salesProfit)} · صيانة: ${fmtMoney(m.repairProfit)} · بعد خصم الرواتب</div>
+          </div>
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 space-y-1">
+            <div class="text-xs text-[var(--muted-foreground)]">قيمة المخزون الحالي</div>
+            <div class="text-lg font-bold tabular">${fmtMoney(m.stockValue)}</div>
+            <div class="text-xs ${m.lowStockCount ? 'text-[var(--warning)] font-semibold' : 'text-[var(--muted-foreground)]'}">
+              ${m.lowStockCount ? `تنبيه: ${m.lowStockCount} صنف أوشك على النفاد` : 'كل الأصناف متوفرة'}
+            </div>
+          </div>
+        </section>
+
+        <!-- Receivables & Payables Strip -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 flex items-center justify-between gap-3">
+            <div class="space-y-1 min-w-0">
+              <div class="text-xs text-[var(--muted-foreground)]">لنا عند العملاء (آجل غير مسدد)</div>
+              <div class="text-xl font-bold tabular text-[var(--warning)]">${fmtMoney(m.customerReceivables)}</div>
+              <div class="text-xs text-[var(--muted-foreground)] tabular">إكسسوار: ${fmtMoney(m.salesCreditDue)} · صيانة: ${fmtMoney(m.repairCreditDue)}</div>
+            </div>
+            <button onclick="window._app.goToCredits()" class="btn btn-ghost btn-sm shrink-0">عرض الكل</button>
+          </div>
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 flex items-center justify-between gap-3">
+            <div class="space-y-1 min-w-0">
+              <div class="text-xs text-[var(--muted-foreground)]">علينا للموردين (مشتريات آجلة)</div>
+              <div class="text-xl font-bold tabular text-[var(--error)]">${fmtMoney(m.supplierDebt)}</div>
+              <div class="text-xs text-[var(--muted-foreground)] tabular">إجمالي المشتريات: ${fmtMoney(m.purchasesTotal)}</div>
+            </div>
+            <button onclick="window._app.goToSuppliers()" class="btn btn-ghost btn-sm shrink-0">حساب الموردين</button>
+          </div>
+        </section>
+
+        <!-- Quick Search Bar directly jumps to Maintenance Search -->
+        <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5">
+          <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-2">بحث سريع عن جهاز صيانة (الاسم / الرقم / الموديل / العطل / التاريخ)</label>
+          <div class="flex gap-2">
+            <input id="home-quick-search" type="search" class="field" placeholder="مثال: أحمد حسن أو 010 أو iPhone أو شاشة أو ${todayISO()}" />
+            <button onclick="window._app.runHomeSearch()" class="btn btn-primary shrink-0">${ICONS.search}<span>بحث</span></button>
+          </div>
+        </section>
+
+        <!-- Ready to Deliver Queue -->
+        <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-hidden">
+          <div class="px-4 py-3 border-b border-[var(--card-border)] flex items-center justify-between gap-2">
+            <h2 class="text-sm font-bold">أجهزة جاهزة للتسليم الآن (${m.readyCount})</h2>
+            <button onclick="window._app.setTab('delivery')" class="text-xs font-semibold text-[var(--link)]">فتح التسليم ←</button>
+          </div>
+          ${readyList.length === 0
+            ? `<div class="p-6 text-center text-xs text-[var(--muted-foreground)]">لا توجد أجهزة جاهزة للتسليم حالياً.</div>`
+            : `<div class="divide-y divide-[var(--card-border)]">
+                ${readyList.map((r) => {
+                  const due = Math.max(0, toNum(r.finalPrice ?? r.estimatedCost) - toNum(r.paidAmount));
+                  return `
+                    <div class="px-4 py-3 flex items-center justify-between gap-3">
+                      <div class="min-w-0 space-y-0.5">
+                        <div class="flex items-center gap-2 flex-wrap">
+                          <span class="text-xs font-bold tabular tint-muted px-2 py-0.5 rounded-md">#${r.ticketNo}</span>
+                          <span class="text-sm font-bold truncate">${esc(r.deviceBrand)} ${esc(r.deviceModel)}</span>
+                          <span class="text-xs tint-warning px-2 py-0.5 rounded-md">${esc(r.faultType)}</span>
+                        </div>
+                        <div class="text-xs text-[var(--muted-foreground)] flex items-center gap-2 flex-wrap">
+                          <span>${esc(r.customerName)}</span>
+                          <span dir="ltr" class="tabular">${esc(r.customerPhone)}</span>
+                          <span class="tabular">المتبقي: <strong class="text-[var(--foreground)]">${fmtMoney(due)}</strong></span>
+                        </div>
+                      </div>
+                      <button onclick="window._app.openDeliverModal('${r.id}')" class="btn btn-success btn-sm shrink-0">تسليم</button>
+                    </div>
+                  `;
+                }).join('')}
+              </div>`
+          }
+        </section>
+
+        <!-- Outstanding Credits Preview -->
+        ${(creditSales.length + creditRepairs.length) > 0 ? `
+        <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-hidden">
+          <div class="px-4 py-3 border-b border-[var(--card-border)]">
+            <h2 class="text-sm font-bold">متأخرات وآجل العملاء (${creditSales.length + creditRepairs.length})</h2>
+          </div>
+          <div class="divide-y divide-[var(--card-border)]">
+            ${creditRepairs.map((r) => `
+              <div class="px-4 py-3 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-sm font-semibold truncate">${esc(r.customerName)} — صيانة #${r.ticketNo} (${esc(r.deviceModel)})</div>
+                  <div class="text-xs text-[var(--muted-foreground)] tabular">متبقي: <strong class="text-[var(--warning)]">${fmtMoney(r.remaining)}</strong> · تسليم: ${esc(r.deliveryDate || '')}</div>
+                </div>
+                <button onclick="window._app.openCollectRepairModal('${r.id}')" class="btn btn-secondary btn-sm shrink-0">تحصيل</button>
+              </div>
+            `).join('')}
+            ${creditSales.map((s) => `
+              <div class="px-4 py-3 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-sm font-semibold truncate">${esc(s.customerName || 'عميل')} — بيع #${s.saleNo} (${esc(s.itemName)})</div>
+                  <div class="text-xs text-[var(--muted-foreground)] tabular">متبقي: <strong class="text-[var(--warning)]">${fmtMoney(s.remaining)}</strong> · تاريخ: ${esc(s.date)}</div>
+                </div>
+                <button onclick="window._app.openCollectSaleModal('${s.id}')" class="btn btn-secondary btn-sm shrink-0">تحصيل</button>
+              </div>
+            `).join('')}
+          </div>
+        </section>` : ''}
+      `;
+    }
+
+    function renderSales() {
+      const m = computeMetrics();
+      const q = ui.salesFilter.q.trim().toLowerCase();
+      const rows = [...state.sales]
+        .sort((a, b) => (b.date + b.saleNo).localeCompare(a.date + a.saleNo))
+        .filter((s) => {
+          if (ui.salesFilter.payType === 'cash' && s.payType !== 'cash') return false;
+          if (ui.salesFilter.payType === 'credit' && s.payType !== 'credit') return false;
+          if (ui.salesFilter.payType === 'unpaid' && toNum(s.remaining) <= 0) return false;
+          if (ui.salesFilter.date && s.date !== ui.salesFilter.date) return false;
+          if (q) {
+            const hay = `${s.saleNo} ${s.itemName} ${s.customerName} ${s.customerPhone} ${s.notes} ${s.date}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+      return `
+        <!-- Summary -->
+        <section class="grid grid-cols-3 gap-2.5">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3">
+            <div class="text-xs text-[var(--muted-foreground)]">إجمالي المبيعات</div>
+            <div class="text-base sm:text-lg font-bold tabular">${fmtMoney(m.salesTotal)}</div>
+          </div>
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3">
+            <div class="text-xs text-[var(--muted-foreground)]">المحصّل كاش</div>
+            <div class="text-base sm:text-lg font-bold tabular text-[var(--success)]">${fmtMoney(m.salesCash)}</div>
+          </div>
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3">
+            <div class="text-xs text-[var(--muted-foreground)]">الآجل المتبقي</div>
+            <div class="text-base sm:text-lg font-bold tabular text-[var(--warning)]">${fmtMoney(m.salesCreditDue)}</div>
+          </div>
+        </section>
+
+        <!-- Action + Filters -->
+        <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 space-y-2.5">
+          <div class="flex gap-2">
+            <input id="sales-q" type="search" class="field" value="${esc(ui.salesFilter.q)}" placeholder="بحث بالصنف أو اسم العميل أو الرقم..." />
+            <button onclick="window._app.openSaleModal()" class="btn btn-primary shrink-0">${ICONS.plus}<span>بيع</span></button>
+          </div>
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+            ${[['all','الكل'],['cash','كاش'],['credit','آجل'],['unpaid','غير مسدد']].map(([k, lbl]) => `
+              <button onclick="window._app.setSalesPayFilter('${k}')" class="btn btn-sm whitespace-nowrap ${ui.salesFilter.payType === k ? 'btn-primary' : 'btn-ghost'}">${lbl}</button>
+            `).join('')}
+            <input id="sales-date" type="date" value="${esc(ui.salesFilter.date)}" class="field min-h-[34px] py-1 w-auto text-xs shrink-0" title="تصفية بالتاريخ" />
+            ${ui.salesFilter.date || ui.salesFilter.q || ui.salesFilter.payType !== 'all' ? `<button onclick="window._app.resetSalesFilter()" class="btn btn-sm btn-ghost whitespace-nowrap">مسح</button>` : ''}
+          </div>
+        </section>
+
+        <!-- Sales List -->
+        <section id="sales-list" class="space-y-2.5">
+          ${rows.length === 0
+            ? `<div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-8 text-center text-sm text-[var(--muted-foreground)]">لا توجد مبيعات مطابقة. اضغط «بيع» لتسجيل أول فاتورة.</div>`
+            : rows.map((s) => {
+              const profit = toNum(s.total) - toNum(s.unitCost) * toNum(s.qty);
+              const isUnpaid = toNum(s.remaining) > 0;
+              return `
+                <article class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 space-y-2.5">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0 space-y-0.5">
+                      <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-xs font-bold tabular tint-muted px-2 py-0.5 rounded-md">#${s.saleNo}</span>
+                        <h3 class="text-sm font-bold">${esc(s.itemName)}</h3>
+                        <span class="text-xs font-semibold px-2 py-0.5 rounded-md ${s.payType === 'cash' && !isUnpaid ? 'tint-success' : 'tint-warning'}">
+                          ${isUnpaid ? 'آجل / متبقي' : (s.payType === 'cash' ? 'كاش' : 'آجل (مسدد)')}
+                        </span>
+                      </div>
+                      <div class="text-xs text-[var(--muted-foreground)] flex items-center gap-2 flex-wrap">
+                        <span>الكمية: <strong class="text-[var(--foreground)] tabular">${s.qty}</strong> × ${fmtMoney(s.unitPrice)}</span>
+                        ${toNum(s.discount) > 0 ? `<span class="tabular">خصم: ${fmtMoney(s.discount)}</span>` : ''}
+                        <span class="tabular">${esc(s.date)}</span>
+                      </div>
+                      ${(s.customerName || s.customerPhone) ? `
+                        <div class="text-xs text-[var(--muted-foreground)] flex items-center gap-2 flex-wrap">
+                          <span>العميل: <strong class="text-[var(--foreground)]">${esc(s.customerName || '—')}</strong></span>
+                          ${s.customerPhone ? `<span dir="ltr" class="tabular">${esc(s.customerPhone)}</span>` : ''}
+                        </div>` : ''}
+                    </div>
+                    <div class="text-left shrink-0">
+                      <div class="text-base font-bold tabular">${fmtMoney(s.total)}</div>
+                      <div class="text-xs tabular text-[var(--success)]">ربح: ${fmtMoney(profit)}</div>
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-between gap-2 pt-2 border-t border-[var(--card-border)] flex-wrap">
+                    <div class="text-xs tabular text-[var(--muted-foreground)]">
+                      المدفوع: <strong class="text-[var(--foreground)]">${fmtMoney(s.paidAmount)}</strong>
+                      ${isUnpaid ? ` · المتبقي: <strong class="text-[var(--warning)]">${fmtMoney(s.remaining)}</strong>` : ''}
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                      ${isUnpaid ? `<button onclick="window._app.openCollectSaleModal('${s.id}')" class="btn btn-primary btn-sm">${ICONS.wallet}<span>تحصيل</span></button>` : ''}
+                      <button onclick="window._app.openSaleReceipt('${s.id}')" class="btn btn-ghost btn-sm" title="إيصال">${ICONS.receipt}</button>
+                      <button onclick="window._app.deleteSale('${s.id}')" class="btn btn-danger btn-sm" title="حذف">${ICONS.trash}</button>
+                    </div>
+                  </div>
+                </article>
+              `;
+            }).join('')
+          }
+        </section>
+      `;
+    }
+
+    function getFilteredRepairs() {
+      const f = ui.repairFilter;
+      const q = f.q.trim().toLowerCase();
+      return [...state.repairs]
+        .sort((a, b) => b.ticketNo - a.ticketNo)
+        .filter((r) => {
+          if (f.brand !== 'all' && r.deviceBrand !== f.brand) return false;
+          if (f.faultType !== 'all' && r.faultType !== f.faultType) return false;
+          if (f.status !== 'all' && r.status !== f.status) return false;
+          if (f.payType === 'cash' && r.payType !== 'cash') return false;
+          if (f.payType === 'credit' && r.payType !== 'credit') return false;
+          if (f.payType === 'unpaid' && toNum(r.remaining) <= 0) return false;
+          if (f.dateFrom && r.receivedDate < f.dateFrom && (!r.deliveryDate || r.deliveryDate < f.dateFrom)) return false;
+          if (f.dateTo && r.receivedDate > f.dateTo && (!r.deliveryDate || r.deliveryDate > f.dateTo)) return false;
+          if (q) {
+            const partsStr = (r.partsUsed || []).map((p) => `${p.partName} ${p.supplierName}`).join(' ');
+            const hay = `${r.ticketNo} #${r.ticketNo} ${r.customerName} ${r.customerPhone} ${r.deviceBrand} ${r.deviceModel} ${r.faultType} ${r.faultDesc} ${r.receivedDate} ${r.deliveryDate || ''} ${r.notes || ''} ${partsStr}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+    }
+
+    function renderRepairs() {
+      const f = ui.repairFilter;
+      const activeAdvCount = [f.brand !== 'all', f.faultType !== 'all', f.status !== 'all', f.payType !== 'all', !!f.dateFrom, !!f.dateTo].filter(Boolean).length;
+      const rows = getFilteredRepairs();
+
+      return `
+        <!-- Prominent Search Panel (Explicitly Requested) -->
+        <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 space-y-3">
+          <div class="flex items-center gap-2">
+            <div class="relative flex-1 min-w-0">
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--muted-foreground)] pointer-events-none">${ICONS.search}</span>
+              <input id="repair-q" type="search" class="field pr-9" value="${esc(f.q)}"
+                placeholder="ابحث بالاسم، رقم التليفون، نوع الجهاز، العطل، رقم الإيصال أو التاريخ..." />
+            </div>
+            <button onclick="window._app.toggleRepairAdv()" class="btn ${f.showAdvanced || activeAdvCount ? 'tint-primary border-[var(--primary)]/30' : 'btn-ghost'} shrink-0 text-xs">
+              ${ICONS.filter}
+              <span>فلتر${activeAdvCount ? ` (${activeAdvCount})` : ''}</span>
+            </button>
+          </div>
+
+          <!-- Quick fault-type chips -->
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            <button onclick="window._app.setRepairFilter('faultType','all')" class="btn btn-sm whitespace-nowrap ${f.faultType === 'all' ? 'btn-primary' : 'btn-ghost'}">كل الأعطال</button>
+            ${FAULT_TYPES.slice(0, 7).map((ft) => `
+              <button onclick="window._app.setRepairFilter('faultType','${esc(ft)}')" class="btn btn-sm whitespace-nowrap ${f.faultType === ft ? 'btn-primary' : 'btn-ghost'}">${esc(ft)}</button>
+            `).join('')}
+          </div>
+
+          <!-- Expandable Advanced Filters: Device Brand, Fault Type, Status, Payment, Date Range -->
+          ${f.showAdvanced ? `
+            <div class="pt-3 border-t border-[var(--card-border)] grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              <div>
+                <label class="text-xs text-[var(--muted-foreground)] block mb-1">نوع الجهاز / الماركة</label>
+                <select id="rf-brand" class="field text-xs min-h-[38px]">
+                  <option value="all">كل الماركات</option>
+                  ${DEVICE_BRANDS.map((b) => `<option value="${esc(b)}" ${f.brand === b ? 'selected' : ''}>${esc(b)}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="text-xs text-[var(--muted-foreground)] block mb-1">نوع العطل</label>
+                <select id="rf-fault" class="field text-xs min-h-[38px]">
+                  <option value="all">كل الأعطال</option>
+                  ${FAULT_TYPES.map((ft) => `<option value="${esc(ft)}" ${f.faultType === ft ? 'selected' : ''}>${esc(ft)}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="text-xs text-[var(--muted-foreground)] block mb-1">حالة الجهاز</label>
+                <select id="rf-status" class="field text-xs min-h-[38px]">
+                  <option value="all">كل الحالات</option>
+                  ${Object.entries(STATUS_META).map(([k, v]) => `<option value="${k}" ${f.status === k ? 'selected' : ''}>${v.label}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="text-xs text-[var(--muted-foreground)] block mb-1">الدفع</label>
+                <select id="rf-pay" class="field text-xs min-h-[38px]">
+                  <option value="all">الكل</option>
+                  <option value="cash" ${f.payType === 'cash' ? 'selected' : ''}>مسلم كاش</option>
+                  <option value="credit" ${f.payType === 'credit' ? 'selected' : ''}>مسلم آجل</option>
+                  <option value="unpaid" ${f.payType === 'unpaid' ? 'selected' : ''}>عليه متبقي</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-xs text-[var(--muted-foreground)] block mb-1">من تاريخ</label>
+                <input id="rf-from" type="date" value="${esc(f.dateFrom)}" class="field text-xs min-h-[38px]" />
+              </div>
+              <div>
+                <label class="text-xs text-[var(--muted-foreground)] block mb-1">إلى تاريخ</label>
+                <input id="rf-to" type="date" value="${esc(f.dateTo)}" class="field text-xs min-h-[38px]" />
+              </div>
+            </div>
+          ` : ''}
+
+          <div class="flex items-center justify-between gap-2 pt-1 text-xs">
+            <span id="repairs-count" class="text-[var(--muted-foreground)] tabular">النتائج: <strong class="text-[var(--foreground)]">${rows.length}</strong> جهاز</span>
+            <div class="flex items-center gap-2">
+              ${(f.q || activeAdvCount) ? `<button onclick="window._app.resetRepairFilters()" class="text-[var(--link)] font-semibold">مسح البحث والفلاتر</button>` : ''}
+              <button onclick="window._app.openRepairModal()" class="btn btn-primary btn-sm">${ICONS.plus}<span>استلام جهاز</span></button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Repairs List -->
+        <section id="repairs-list" class="space-y-2.5">
+          ${rows.length === 0
+            ? `<div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-8 text-center text-sm text-[var(--muted-foreground)]">لا توجد أجهزة صيانة مطابقة للبحث.</div>`
+            : rows.map((r) => renderRepairCard(r)).join('')
+          }
+        </section>
+      `;
+    }
+
+    function renderRepairCard(r) {
+      const st = STATUS_META[r.status] || STATUS_META.received;
+      const partsCost = calcRepairPartsCost(r);
+      const price = toNum(r.finalPrice ?? r.estimatedCost);
+      const profit = price - partsCost;
+      const due = Math.max(0, price - toNum(r.paidAmount));
+      const waNum = normalizePhoneWA(r.customerPhone);
+      const waText = encodeURIComponent(`مرحباً أستاذ ${r.customerName}، بخصوص جهازك ${r.deviceBrand} ${r.deviceModel} (إيصال #${r.ticketNo}) - العطل: ${r.faultType}. الحالة الحالية: ${st.label}.`);
+
+      return `
+        <article class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0 space-y-1">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-xs font-bold tabular tint-muted px-2 py-0.5 rounded-md">#${r.ticketNo}</span>
+                <h3 class="text-sm font-bold">${esc(r.deviceBrand)} ${esc(r.deviceModel)}</h3>
+                <span class="text-xs font-semibold px-2 py-0.5 rounded-md ${st.cls}">${st.label}</span>
+              </div>
+              <div class="text-xs flex items-center gap-2 flex-wrap">
+                <span class="tint-warning px-2 py-0.5 rounded-md font-semibold">${esc(r.faultType)}</span>
+                <span class="text-[var(--foreground)]">${esc(r.faultDesc)}</span>
+              </div>
+              <div class="text-xs text-[var(--muted-foreground)] flex items-center gap-x-3 gap-y-1 flex-wrap">
+                <span>العميل: <strong class="text-[var(--foreground)]">${esc(r.customerName)}</strong></span>
+                <span dir="ltr" class="tabular font-medium text-[var(--foreground)]">${esc(r.customerPhone)}</span>
+                <span class="tabular">استلام: ${esc(r.receivedDate)}</span>
+                ${r.deliveryDate ? `<span class="tabular">تسليم: ${esc(r.deliveryDate)}</span>` : ''}
+              </div>
+            </div>
+            <div class="text-left shrink-0">
+              <div class="text-base font-bold tabular">${fmtMoney(price)}</div>
+              <div class="text-xs tabular text-[var(--muted-foreground)]">قطع: ${fmtMoney(partsCost)}</div>
+              <div class="text-xs tabular ${profit >= 0 ? 'text-[var(--success)]' : 'text-[var(--error)]'}">صافي: ${fmtMoney(profit)}</div>
+            </div>
+          </div>
+
+          <!-- Spare parts linked with supplier -->
+          ${(r.partsUsed && r.partsUsed.length > 0) ? `
+            <div class="border-t border-[var(--card-border)] pt-2 space-y-1">
+              <div class="text-xs text-[var(--muted-foreground)] font-semibold">قطع الغيار المرتبطة بالمورد:</div>
+              ${r.partsUsed.map((p) => `
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <span class="min-w-0 truncate">• ${esc(p.partName)} <span class="text-[var(--muted-foreground)]">(${esc(p.supplierName || 'مخزن')}) × ${p.qty}</span></span>
+                  <span class="tabular font-semibold shrink-0">${fmtMoney(p.totalCost)}</span>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+
+          <!-- Financial strip & actions -->
+          <div class="border-t border-[var(--card-border)] pt-2.5 flex items-center justify-between gap-2 flex-wrap">
+            <div class="text-xs tabular text-[var(--muted-foreground)]">
+              مدفوع: <strong class="text-[var(--foreground)]">${fmtMoney(r.paidAmount)}</strong>
+              ${due > 0 && r.status !== 'returned' ? ` · متبقي: <strong class="text-[var(--warning)]">${fmtMoney(due)}</strong>` : ''}
+              ${r.payType ? ` · <span class="font-semibold text-[var(--foreground)]">${r.payType === 'cash' ? 'كاش' : 'آجل'}</span>` : ''}
+            </div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              ${r.status !== 'delivered' && r.status !== 'returned' ? `
+                <button onclick="window._app.openAddPartToRepairModal('${r.id}')" class="btn btn-secondary btn-sm">${ICONS.plus}<span>قطعة غيار</span></button>
+                <button onclick="window._app.openDeliverModal('${r.id}')" class="btn btn-success btn-sm">${ICONS.delivery}<span>تسليم</span></button>
+              ` : ''}
+              ${r.status === 'delivered' && toNum(r.remaining) > 0 ? `
+                <button onclick="window._app.openCollectRepairModal('${r.id}')" class="btn btn-primary btn-sm">${ICONS.wallet}<span>تحصيل</span></button>
+              ` : ''}
+              ${r.customerPhone ? `
+                <a href="tel:${esc(r.customerPhone)}" class="btn btn-ghost btn-sm" title="اتصال">${ICONS.phone}</a>
+                <a href="https://wa.me/${waNum}?text=${waText}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm" title="واتساب">${ICONS.whatsapp}</a>
+              ` : ''}
+              <button onclick="window._app.openRepairReceipt('${r.id}')" class="btn btn-ghost btn-sm" title="إيصال">${ICONS.receipt}</button>
+              <button onclick="window._app.openRepairModal('${r.id}')" class="btn btn-ghost btn-sm" title="تعديل">${ICONS.edit}</button>
+              <button onclick="window._app.deleteRepair('${r.id}')" class="btn btn-danger btn-sm" title="حذف">${ICONS.trash}</button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderDelivery() {
+      const q = ui.deliverySearch.trim().toLowerCase();
+      const readyQueue = state.repairs.filter((r) => !['delivered', 'returned'].includes(r.status));
+      const deliveredAll = state.repairs.filter((r) => r.status === 'delivered');
+      const creditDueList = deliveredAll.filter((r) => toNum(r.remaining) > 0);
+      const readyDoneCount = state.repairs.filter((r) => r.status === 'ready').length;
+
+      let list = ui.deliverySubTab === 'ready' ? readyQueue
+               : ui.deliverySubTab === 'credit' ? creditDueList
+               : deliveredAll;
+
+      list = [...list]
+        .sort((a, b) => {
+          if (ui.deliverySubTab === 'ready') {
+            if (a.status === 'ready' && b.status !== 'ready') return -1;
+            if (b.status === 'ready' && a.status !== 'ready') return 1;
+          }
+          return (b.deliveryDate || b.receivedDate).localeCompare(a.deliveryDate || a.receivedDate) || b.ticketNo - a.ticketNo;
+        })
+        .filter((r) => {
+          if (!q) return true;
+          const hay = `${r.ticketNo} ${r.customerName} ${r.customerPhone} ${r.deviceBrand} ${r.deviceModel} ${r.faultType} ${r.faultDesc} ${r.receivedDate} ${r.deliveryDate || ''}`.toLowerCase();
+          return hay.includes(q);
+        });
+
+      const deliveredCash = deliveredAll.reduce((s, r) => s + toNum(r.paidAmount), 0);
+      const deliveredCredit = deliveredAll.reduce((s, r) => s + toNum(r.remaining), 0);
+
+      return `
+        <!-- Summary Strip -->
+        <section class="grid grid-cols-3 gap-2.5">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3">
+            <div class="text-xs text-[var(--muted-foreground)]">جاهز للتسليم</div>
+            <div class="text-lg font-bold tabular text-[var(--success)]">${readyDoneCount} <span class="text-xs font-normal text-[var(--muted-foreground)]">من ${readyQueue.length}</span></div>
+          </div>
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3">
+            <div class="text-xs text-[var(--muted-foreground)]">المحصّل كاش</div>
+            <div class="text-base sm:text-lg font-bold tabular">${fmtMoney(deliveredCash)}</div>
+          </div>
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3">
+            <div class="text-xs text-[var(--muted-foreground)]">آجل للتسليم</div>
+            <div class="text-base sm:text-lg font-bold tabular text-[var(--warning)]">${fmtMoney(deliveredCredit)}</div>
+          </div>
+        </section>
+
+        <!-- Sub tabs + Search -->
+        <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 space-y-2.5">
+          <div class="grid grid-cols-3 gap-1.5 bg-[var(--content)] p-1 rounded-xl border border-[var(--card-border)]">
+            <button onclick="window._app.setDeliverySubTab('ready')" class="btn btn-sm ${ui.deliverySubTab === 'ready' ? 'btn-primary' : 'border-0 bg-transparent text-[var(--muted-foreground)]'}">قيد التسليم (${readyQueue.length})</button>
+            <button onclick="window._app.setDeliverySubTab('delivered')" class="btn btn-sm ${ui.deliverySubTab === 'delivered' ? 'btn-primary' : 'border-0 bg-transparent text-[var(--muted-foreground)]'}">تم تسليمها (${deliveredAll.length})</button>
+            <button onclick="window._app.setDeliverySubTab('credit')" class="btn btn-sm ${ui.deliverySubTab === 'credit' ? 'btn-primary' : 'border-0 bg-transparent text-[var(--muted-foreground)]'}">آجل متبقي (${creditDueList.length})</button>
+          </div>
+          <div class="relative">
+            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--muted-foreground)] pointer-events-none">${ICONS.search}</span>
+            <input id="delivery-q" type="search" class="field pr-9" value="${esc(ui.deliverySearch)}" placeholder="بحث بالاسم أو الرقم أو نوع الجهاز أو العطل أو التاريخ..." />
+          </div>
+        </section>
+
+        <!-- List -->
+        <section id="delivery-list" class="space-y-2.5">
+          ${list.length === 0
+            ? `<div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-8 text-center text-sm text-[var(--muted-foreground)]">لا توجد أجهزة في هذا القسم حالياً.</div>`
+            : list.map((r) => renderRepairCard(r)).join('')
+          }
+        </section>
+      `;
+    }
+
+    function renderPurchasesView() {
+      const m = computeMetrics();
+      const subBar = `
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-1.5 grid grid-cols-2 gap-1.5">
+          <button onclick="window._app.setPurchasesSubTab('list')" class="btn btn-sm ${ui.purchasesSubTab === 'list' ? 'btn-primary' : 'border-0 bg-transparent text-[var(--muted-foreground)]'}">فواتير المشتريات (${state.purchases.length})</button>
+          <button onclick="window._app.setPurchasesSubTab('suppliers')" class="btn btn-sm ${ui.purchasesSubTab === 'suppliers' ? 'btn-primary' : 'border-0 bg-transparent text-[var(--muted-foreground)]'}">حسابات الموردين (${state.suppliers.length})</button>
+        </div>
+      `;
+      if (ui.purchasesSubTab === 'suppliers') return subBar + renderSuppliersSub();
+      return subBar + renderPurchasesSub(m);
+    }
+
+    function renderStock() {
+      const m = computeMetrics();
+      return renderInventorySub(m);
+    }
+
+    function renderInventorySub(m) {
+      const q = ui.invFilter.q.trim().toLowerCase();
+      const rows = state.inventory.filter((i) => {
+        if (ui.invFilter.kind !== 'all' && i.kind !== ui.invFilter.kind) return false;
+        if (ui.invFilter.lowOnly && toNum(i.qty) > toNum(i.minQty || state.settings.lowStockThreshold || 3)) return false;
+        if (q) {
+          const hay = `${i.name} ${i.category} ${i.brandModel} ${i.supplierName} ${i.sku}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      return `
+        <section class="grid grid-cols-3 gap-2.5">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3">
+            <div class="text-xs text-[var(--muted-foreground)]">إجمالي الأصناف</div>
+            <div class="text-lg font-bold tabular">${state.inventory.length}</div>
+          </div>
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3">
+            <div class="text-xs text-[var(--muted-foreground)]">قيمة المخزون</div>
+            <div class="text-base sm:text-lg font-bold tabular">${fmtMoney(m.stockValue)}</div>
+          </div>
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3">
+            <div class="text-xs text-[var(--muted-foreground)]">نواقص المخزون</div>
+            <div class="text-lg font-bold tabular ${m.lowStockCount ? 'text-[var(--warning)]' : 'text-[var(--success)]'}">${m.lowStockCount}</div>
+          </div>
+        </section>
+
+        <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 space-y-2.5">
+          <div class="flex gap-2">
+            <input id="inv-q" type="search" class="field" value="${esc(ui.invFilter.q)}" placeholder="بحث باسم الصنف أو الموديل أو المورد..." />
+            <button onclick="window._app.openInventoryModal()" class="btn btn-primary shrink-0">${ICONS.plus}<span>صنف</span></button>
+          </div>
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            ${[['all','الكل'],['accessory','إكسسوارات'],['part','قطع غيار']].map(([k, lbl]) => `
+              <button onclick="window._app.setInvFilter('kind','${k}')" class="btn btn-sm whitespace-nowrap ${ui.invFilter.kind === k ? 'btn-primary' : 'btn-ghost'}">${lbl}</button>
+            `).join('')}
+            <button onclick="window._app.toggleInvLow()" class="btn btn-sm whitespace-nowrap ${ui.invFilter.lowOnly ? 'tint-warning border-[var(--warning)]/40' : 'btn-ghost'}">النواقص فقط (${m.lowStockCount})</button>
+          </div>
+        </section>
+
+        <section id="inv-list" class="space-y-2.5">
+          ${rows.length === 0
+            ? `<div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-8 text-center text-sm text-[var(--muted-foreground)]">لا توجد أصناف مطابقة.</div>`
+            : rows.map((i) => {
+              const isLow = toNum(i.qty) <= toNum(i.minQty || state.settings.lowStockThreshold || 3);
+              return `
+                <article class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 space-y-2">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0 space-y-0.5">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <h3 class="text-sm font-bold">${esc(i.name)}</h3>
+                        <span class="text-xs px-2 py-0.5 rounded-md ${i.kind === 'part' ? 'tint-warning' : 'tint-primary'}">${i.kind === 'part' ? 'قطعة غيار' : 'إكسسوار'}</span>
+                        ${isLow ? `<span class="text-xs px-2 py-0.5 rounded-md tint-error font-semibold">ناقص</span>` : ''}
+                      </div>
+                      <div class="text-xs text-[var(--muted-foreground)] flex items-center gap-2 flex-wrap">
+                        ${i.brandModel ? `<span>${esc(i.brandModel)}</span>` : ''}
+                        ${i.supplierName ? `<span>المورد: <strong class="text-[var(--foreground)]">${esc(i.supplierName)}</strong></span>` : ''}
+                        ${i.sku ? `<span class="tabular">#${esc(i.sku)}</span>` : ''}
+                      </div>
+                    </div>
+                    <div class="text-left shrink-0">
+                      <div class="text-lg font-bold tabular ${isLow ? 'text-[var(--error)]' : ''}">${i.qty} <span class="text-xs font-normal text-[var(--muted-foreground)]">قطعة</span></div>
+                      <div class="text-xs text-[var(--muted-foreground)] tabular">تكلفة: ${fmtMoney(i.cost)}</div>
+                      ${i.kind === 'accessory' ? `<div class="text-xs text-[var(--success)] tabular font-semibold">بيع: ${fmtMoney(i.price)}</div>` : ''}
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-between gap-2 pt-2 border-t border-[var(--card-border)] flex-wrap">
+                    <div class="flex items-center gap-1.5">
+                      <button onclick="window._app.adjustQty('${i.id}', -1)" class="btn btn-ghost btn-sm min-w-[36px]">−1</button>
+                      <button onclick="window._app.adjustQty('${i.id}', 1)" class="btn btn-ghost btn-sm min-w-[36px]">+1</button>
+                      <button onclick="window._app.openPurchaseModal({ itemId: '${i.id}' })" class="btn btn-secondary btn-sm">شراء كمية</button>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                      <button onclick="window._app.openInventoryModal('${i.id}')" class="btn btn-ghost btn-sm" title="تعديل">${ICONS.edit}</button>
+                      <button onclick="window._app.deleteInventory('${i.id}')" class="btn btn-danger btn-sm" title="حذف">${ICONS.trash}</button>
+                    </div>
+                  </div>
+                </article>
+              `;
+            }).join('')
+          }
+        </section>
+      `;
+    }
+
+    function renderPurchasesSub(m) {
+      const q = ui.purFilter.q.trim().toLowerCase();
+      const supNames = [...new Set(state.purchases.map((p) => p.supplierName).filter(Boolean))].sort();
+      const rows = [...state.purchases]
+        .sort((a, b) => (b.date + b.purchaseNo).localeCompare(a.date + a.purchaseNo))
+        .filter((p) => {
+          if (ui.purFilter.kind !== 'all' && p.kind !== ui.purFilter.kind) return false;
+          if (ui.purFilter.supplier !== 'all' && p.supplierName !== ui.purFilter.supplier) return false;
+          if (ui.purFilter.payType === 'unpaid' && toNum(p.remaining) <= 0) return false;
+          if (q) {
+            const hay = `${p.purchaseNo} ${p.itemName} ${p.supplierName} ${p.invoiceNo || ''} ${p.ticketNo || ''} ${p.notes || ''} ${p.date}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+      return `
+        <section class="grid grid-cols-3 gap-2.5">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3">
+            <div class="text-xs text-[var(--muted-foreground)]">إجمالي المشتريات</div>
+            <div class="text-base sm:text-lg font-bold tabular">${fmtMoney(m.purchasesTotal)}</div>
+          </div>
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3">
+            <div class="text-xs text-[var(--muted-foreground)]">المدفوع للموردين</div>
+            <div class="text-base sm:text-lg font-bold tabular text-[var(--success)]">${fmtMoney(m.purchasesPaid)}</div>
+          </div>
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3">
+            <div class="text-xs text-[var(--muted-foreground)]">المتبقي للموردين</div>
+            <div class="text-base sm:text-lg font-bold tabular text-[var(--error)]">${fmtMoney(m.supplierDebt)}</div>
+          </div>
+        </section>
+
+        <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 space-y-2.5">
+          <div class="flex gap-2">
+            <input id="pur-q" type="search" class="field" value="${esc(ui.purFilter.q)}" placeholder="بحث باسم المورد أو الصنف أو رقم الفاتورة أو إيصال الصيانة..." />
+            <button onclick="window._app.openPurchaseModal()" class="btn btn-primary shrink-0">${ICONS.plus}<span>شراء</span></button>
+          </div>
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            ${[['all','الكل'],['accessory','إكسسوارات'],['part','قطع غيار']].map(([k, lbl]) => `
+              <button onclick="window._app.setPurFilter('kind','${k}')" class="btn btn-sm whitespace-nowrap ${ui.purFilter.kind === k ? 'btn-primary' : 'btn-ghost'}">${lbl}</button>
+            `).join('')}
+            <button onclick="window._app.setPurFilter('payType', '${ui.purFilter.payType === 'unpaid' ? 'all' : 'unpaid'}')" class="btn btn-sm whitespace-nowrap ${ui.purFilter.payType === 'unpaid' ? 'tint-error border-[var(--error)]/30' : 'btn-ghost'}">آجل غير مسدد</button>
+            <select id="pur-sup-filter" class="field min-h-[34px] py-1 text-xs w-auto shrink-0">
+              <option value="all">كل الموردين</option>
+              ${supNames.map((n) => `<option value="${esc(n)}" ${ui.purFilter.supplier === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}
+            </select>
+          </div>
+        </section>
+
+        <section id="pur-list" class="space-y-2.5">
+          ${rows.length === 0
+            ? `<div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-8 text-center text-sm text-[var(--muted-foreground)]">لا توجد مشتريات مطابقة.</div>`
+            : rows.map((p) => {
+              const hasDebt = toNum(p.remaining) > 0;
+              return `
+                <article class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 space-y-2">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0 space-y-0.5">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="text-xs font-bold tabular tint-muted px-2 py-0.5 rounded-md">#${p.purchaseNo}</span>
+                        <h3 class="text-sm font-bold">${esc(p.itemName)}</h3>
+                        <span class="text-xs px-2 py-0.5 rounded-md ${p.kind === 'part' ? 'tint-warning' : 'tint-primary'}">${p.kind === 'part' ? 'قطعة غيار' : 'إكسسوار'}</span>
+                        ${p.ticketNo ? `<span class="text-xs px-2 py-0.5 rounded-md tint-muted">لصيانة #${p.ticketNo}</span>` : ''}
+                      </div>
+                      <div class="text-xs text-[var(--muted-foreground)] flex items-center gap-2 flex-wrap">
+                        <span>المورد: <strong class="text-[var(--foreground)]">${esc(p.supplierName)}</strong></span>
+                        <span class="tabular">الكمية: ${p.qty} × ${fmtMoney(p.unitCost)}</span>
+                        <span class="tabular">${esc(p.date)}</span>
+                        ${p.invoiceNo ? `<span class="tabular">فاتورة: ${esc(p.invoiceNo)}</span>` : ''}
+                      </div>
+                    </div>
+                    <div class="text-left shrink-0">
+                      <div class="text-base font-bold tabular">${fmtMoney(p.total)}</div>
+                      <div class="text-xs font-semibold ${hasDebt ? 'text-[var(--error)]' : 'text-[var(--success)]'}">${hasDebt ? `متبقي: ${fmtMoney(p.remaining)}` : 'مدفوع بالكامل'}</div>
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-between gap-2 pt-2 border-t border-[var(--card-border)] flex-wrap">
+                    <div class="text-xs tabular text-[var(--muted-foreground)]">المدفوع: <strong class="text-[var(--foreground)]">${fmtMoney(p.paidAmount)}</strong> (${p.payType === 'cash' ? 'كاش' : 'آجل'})</div>
+                    <div class="flex items-center gap-1.5">
+                      ${hasDebt ? `<button onclick="window._app.openPaySupplierModal('${p.id}')" class="btn btn-primary btn-sm">${ICONS.wallet}<span>سداد للمورد</span></button>` : ''}
+                      <button onclick="window._app.deletePurchase('${p.id}')" class="btn btn-danger btn-sm" title="حذف">${ICONS.trash}</button>
+                    </div>
+                  </div>
+                </article>
+              `;
+            }).join('')
+          }
+        </section>
+      `;
+    }
+
+    function renderSuppliersSub() {
+      const names = new Set(state.suppliers.map((s) => s.name));
+      state.purchases.forEach((p) => { if (p.supplierName) names.add(p.supplierName); });
+
+      const cards = [...names].sort().map((name) => {
+        const supObj = state.suppliers.find((s) => s.name === name) || { name, phone: '', specialty: '', id: null };
+        const purs = state.purchases.filter((p) => p.supplierName === name);
+        const total = purs.reduce((s, p) => s + toNum(p.total), 0);
+        const paid = purs.reduce((s, p) => s + toNum(p.paidAmount), 0);
+        const debt = purs.reduce((s, p) => s + toNum(p.remaining), 0);
+        const partsCount = purs.filter((p) => p.kind === 'part').length;
+        return { ...supObj, count: purs.length, partsCount, total, paid, debt };
+      });
+
+      return `
+        <div class="flex items-center justify-between gap-2">
+          <p class="text-xs text-[var(--muted-foreground)]">كشف حساب كل مورد (المشتريات، قطع الغيار، المدفوع، والمتبقي).</p>
+          <button onclick="window._app.openSupplierModal()" class="btn btn-primary btn-sm shrink-0">${ICONS.plus}<span>مورد جديد</span></button>
+        </div>
+
+        <section class="space-y-2.5">
+          ${cards.length === 0
+            ? `<div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-8 text-center text-sm text-[var(--muted-foreground)]">لم تتم إضافة موردين بعد.</div>`
+            : cards.map((c) => `
+              <article class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-2.5">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0 space-y-0.5">
+                    <h3 class="text-sm font-bold">${esc(c.name)}</h3>
+                    <div class="text-xs text-[var(--muted-foreground)] flex items-center gap-2 flex-wrap">
+                      ${c.specialty ? `<span>${esc(c.specialty)}</span>` : ''}
+                      ${c.phone ? `<span dir="ltr" class="tabular">${esc(c.phone)}</span>` : ''}
+                    </div>
+                  </div>
+                  <div class="text-left shrink-0">
+                    <div class="text-xs text-[var(--muted-foreground)]">المتبقي له</div>
+                    <div class="text-base font-bold tabular ${c.debt > 0 ? 'text-[var(--error)]' : 'text-[var(--success)]'}">${fmtMoney(c.debt)}</div>
+                  </div>
+                </div>
+                <div class="grid grid-cols-3 gap-2 pt-2 border-t border-[var(--card-border)] text-xs tabular">
+                  <div><span class="text-[var(--muted-foreground)] block">الفواتير</span><strong>${c.count} (${c.partsCount} غيار)</strong></div>
+                  <div><span class="text-[var(--muted-foreground)] block">إجمالي الشراء</span><strong>${fmtMoney(c.total)}</strong></div>
+                  <div><span class="text-[var(--muted-foreground)] block">المدفوع</span><strong class="text-[var(--success)]">${fmtMoney(c.paid)}</strong></div>
+                </div>
+                <div class="flex items-center justify-end gap-1.5 flex-wrap pt-1">
+                  ${c.phone ? `<a href="tel:${esc(c.phone)}" class="btn btn-ghost btn-sm">${ICONS.phone}</a>` : ''}
+                  <button onclick="window._app.filterPurchasesBySupplier(${esc(JSON.stringify(c.name))})" class="btn btn-secondary btn-sm">كشف الفواتير</button>
+                  <button onclick="window._app.openPurchaseModal({ supplierName: ${esc(JSON.stringify(c.name))} })" class="btn btn-primary btn-sm">${ICONS.plus}<span>شراء منه</span></button>
+                  ${c.id ? `<button onclick="window._app.openSupplierModal('${c.id}')" class="btn btn-ghost btn-sm">${ICONS.edit}</button>` : ''}
+                </div>
+              </article>
+            `).join('')
+          }
+        </section>
+      `;
+    }
+
+    // ============ MAIN RENDER ============
+    function render() {
+      renderNav();
+      const el = document.getElementById('app-content');
+      if (ui.tab === 'home') el.innerHTML = renderHome();
+      else if (ui.tab === 'sales') el.innerHTML = renderSales();
+      else if (ui.tab === 'purchases') el.innerHTML = renderPurchasesView();
+      else if (ui.tab === 'repairs') el.innerHTML = renderRepairs();
+      else if (ui.tab === 'delivery') el.innerHTML = renderDelivery();
+      else if (ui.tab === 'salaries') el.innerHTML = renderSalaries();
+      else el.innerHTML = renderStock();
+
+      bindViewEvents();
+    }
+
+    function patchListOnly(html, ids) {
+      const tpl = document.createElement('template');
+      tpl.innerHTML = html;
+      ids.forEach((id) => {
+        const next = tpl.content.getElementById(id);
+        const cur = document.getElementById(id);
+        if (next && cur) cur.innerHTML = next.innerHTML;
+      });
+    }
+
+    function bindViewEvents() {
+      const hs = document.getElementById('home-quick-search');
+      if (hs) hs.addEventListener('keydown', (e) => { if (e.key === 'Enter') runHomeSearch(); });
+
+      const sq = document.getElementById('sales-q');
+      if (sq) sq.addEventListener('input', (e) => {
+        ui.salesFilter.q = e.target.value;
+        patchListOnly(renderSales(), ['sales-list']);
+      });
+      const sd = document.getElementById('sales-date');
+      if (sd) sd.addEventListener('change', (e) => { ui.salesFilter.date = e.target.value; render(); });
+
+      const rq = document.getElementById('repair-q');
+      if (rq) rq.addEventListener('input', (e) => {
+        ui.repairFilter.q = e.target.value;
+        patchListOnly(renderRepairs(), ['repairs-count', 'repairs-list']);
+      });
+
+      [['rf-brand','brand'],['rf-fault','faultType'],['rf-status','status'],['rf-pay','payType'],['rf-from','dateFrom'],['rf-to','dateTo']].forEach(([id, key]) => {
+        const node = document.getElementById(id);
+        if (node) node.addEventListener('change', (e) => { ui.repairFilter[key] = e.target.value; render(); });
+      });
+
+      const dq = document.getElementById('delivery-q');
+      if (dq) dq.addEventListener('input', (e) => {
+        ui.deliverySearch = e.target.value;
+        patchListOnly(renderDelivery(), ['delivery-list']);
+      });
+
+      const iq = document.getElementById('inv-q');
+      if (iq) iq.addEventListener('input', (e) => {
+        ui.invFilter.q = e.target.value;
+        patchListOnly(renderStock(), ['inv-list']);
+      });
+
+      const sm = document.getElementById('sal-month');
+      if (sm) sm.addEventListener('change', (e) => { ui.salMonth = e.target.value; render(); });
+
+      const pq = document.getElementById('pur-q');
+      if (pq) pq.addEventListener('input', (e) => {
+        ui.purFilter.q = e.target.value;
+        patchListOnly(renderPurchasesView(), ['pur-list']);
+      });
+      const psf = document.getElementById('pur-sup-filter');
+      if (psf) psf.addEventListener('change', (e) => { ui.purFilter.supplier = e.target.value; render(); });
+    }
+
+    // ============ SALARIES ============
+    const SAL_TYPES = { salary: 'صرف راتب', advance: 'سلفة', bonus: 'مكافأة', deduction: 'خصم' };
+    const CARD = 'bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 space-y-2';
+
+    function renderSalaries() {
+      const month = ui.salMonth || (ui.salMonth = todayISO().slice(0, 7));
+      const cards = state.employees.map((e) => {
+        const log = state.salaryLog.filter((x) => x.empId === e.id && x.month === month);
+        const sum = (t) => log.filter((x) => x.type === t).reduce((s, x) => s + toNum(x.amount), 0);
+        const due = toNum(e.salary) + sum('bonus') - sum('deduction') - sum('advance') - sum('salary');
+        return `<article class="${CARD}">
+          <div class="flex justify-between gap-2"><h3 class="text-sm font-bold">${esc(e.name)}</h3><strong class="tabular">المتبقي: ${fmtMoney(due)}</strong></div>
+          <div class="text-xs text-[var(--muted-foreground)]">الأساسي ${fmtMoney(e.salary)} · مكافآت ${fmtMoney(sum('bonus'))} · خصومات ${fmtMoney(sum('deduction'))} · سلف ${fmtMoney(sum('advance'))} · مصروف ${fmtMoney(sum('salary'))}</div>
+          ${log.map((x) => `<div class="flex justify-between items-center gap-2 text-xs border-t border-[var(--card-border)] pt-1"><span>${esc(x.date)} · ${SAL_TYPES[x.type] || ''} ${esc(x.note)}</span><span class="flex items-center gap-1.5 tabular">${fmtMoney(x.amount)}<button onclick="window._app.deleteSalaryEntry('${esc(x.id)}')" class="btn btn-danger btn-sm" title="حذف">${ICONS.trash}</button></span></div>`).join('')}
+          <div class="flex gap-1.5 justify-end"><button onclick="window._app.openSalaryModal('${esc(e.id)}')" class="btn btn-primary btn-sm">${ICONS.plus}<span>صرف / سلفة / خصم</span></button><button onclick="window._app.openEmployeeModal('${esc(e.id)}')" class="btn btn-ghost btn-sm" title="تعديل">${ICONS.edit}</button></div>
+        </article>`;
+      }).join('');
+      return `<div class="flex gap-2"><input id="sal-month" type="month" class="field" value="${esc(month)}" /><button onclick="window._app.openEmployeeModal()" class="btn btn-primary shrink-0">${ICONS.plus}<span>موظف</span></button></div>
+        ${cards || `<div class="${CARD} text-center text-sm">ضيف أول موظف علشان تبدأ.</div>`}`;
+    }
+
+    const salField = (id, label, attrs) => `<div><label class="text-xs font-semibold block mb-1">${label}</label><input id="${id}" class="field" ${attrs} /></div>`;
+    const salFooter = `<button type="button" class="btn btn-ghost" onclick="window._app.closeModal()">إلغاء</button><button type="button" id="sl-save" class="btn btn-primary">حفظ</button>`;
+    const salDone = () => { saveState(); closeModal(); toast('تم الحفظ'); render(); };
+
+    function openEmployeeModal(id) {
+      const e = state.employees.find((x) => x.id === id);
+      openModal({
+        title: e ? 'تعديل موظف' : 'موظف جديد',
+        bodyHTML: salField('em-name', 'الاسم', `value="${esc(e?.name)}"`) + salField('em-salary', 'الراتب الشهري', `type="number" inputmode="decimal" min="0" value="${esc(e?.salary)}"`),
+        footerHTML: salFooter,
+        onMount: (root) => {
+          root.querySelector('#sl-save').onclick = () => {
+            const name = root.querySelector('#em-name').value.trim();
+            const salary = Math.max(0, toNum(root.querySelector('#em-salary').value));
+            if (!name) return toast('اكتب اسم الموظف', 'error');
+            if (e) Object.assign(e, { name, salary }); else state.employees.push({ id: uid('emp'), name, salary });
+            salDone();
+          };
+        }
+      });
+    }
+
+    function openSalaryModal(empId) {
+      openModal({
+        title: 'حركة راتب',
+        bodyHTML: `<div><label class="text-xs font-semibold block mb-1">النوع</label><select id="sl-type" class="field">${Object.entries(SAL_TYPES).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></div>`
+          + salField('sl-amount', 'المبلغ', 'type="number" inputmode="decimal" min="0"')
+          + salField('sl-month', 'عن شهر', `type="month" value="${esc(ui.salMonth)}"`)
+          + salField('sl-date', 'التاريخ', `type="date" value="${todayISO()}"`)
+          + salField('sl-note', 'ملاحظة', ''),
+        footerHTML: salFooter,
+        onMount: (root) => {
+          const val = (k) => root.querySelector('#sl-' + k).value.trim();
+          root.querySelector('#sl-save').onclick = () => {
+            const amount = toNum(val('amount'));
+            if (amount <= 0) return toast('اكتب مبلغ صحيح', 'error');
+            state.salaryLog.push({ id: uid('sl'), empId, type: val('type'), amount, month: val('month') || ui.salMonth, date: val('date') || todayISO(), note: val('note') });
+            salDone();
+          };
+        }
+      });
+    }
+
+    function deleteSalaryEntry(id) {
+      confirmAction('هل تريد حذف هذه الحركة؟', () => {
+        state.salaryLog = state.salaryLog.filter((x) => x.id !== id);
+        saveState();
+        render();
+      });
+    }
+
+    // ============ MODALS ============
+
+    // 1. Accessory Sale Modal
+    function openSaleModal() {
+      const accessories = state.inventory.filter((i) => i.kind === 'accessory');
+      openModal({
+        title: 'تسجيل بيع إكسسوار',
+        bodyHTML: `
+          <form id="sale-form" class="space-y-3">
+            <div>
+              <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">اختر من المخزون (يخصم الكمية تلقائياً)</label>
+              <select id="sf-item" class="field">
+                <option value="">— صنف يدوي / غير مسجل بالمخزن —</option>
+                ${accessories.map((a) => `<option value="${a.id}" data-name="${esc(a.name)}" data-price="${a.price}" data-cost="${a.cost}" data-qty="${a.qty}">${esc(a.name)} (متوفر: ${a.qty} · ${fmtMoney(a.price)})</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">اسم الصنف *</label>
+              <input id="sf-name" class="field" required placeholder="مثال: شاحن أصلي أو اسكرينة..." />
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">الكمية</label>
+                <input id="sf-qty" type="number" inputmode="numeric" min="1" value="1" class="field tabular" required />
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">سعر البيع</label>
+                <input id="sf-price" type="number" inputmode="decimal" min="0" step="any" value="0" class="field tabular" required />
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">الخصم</label>
+                <input id="sf-discount" type="number" inputmode="decimal" min="0" step="any" value="0" class="field tabular" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">سعر التكلفة (لحساب الربح)</label>
+                <input id="sf-cost" type="number" inputmode="decimal" min="0" step="any" value="0" class="field tabular" />
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">التاريخ</label>
+                <input id="sf-date" type="date" value="${todayISO()}" class="field tabular" required />
+              </div>
+            </div>
+            <div class="rounded-xl p-3 tint-primary flex items-center justify-between text-sm font-bold">
+              <span>الإجمالي المطلوب</span>
+              <span id="sf-total-preview" class="tabular text-base">0 ${esc(state.settings.currency)}</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">طريقة الدفع</label>
+                <select id="sf-pay" class="field">
+                  <option value="cash">كاش</option>
+                  <option value="credit">آجل</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">المدفوع الآن</label>
+                <input id="sf-paid" type="number" inputmode="decimal" min="0" step="any" value="0" class="field tabular" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">اسم العميل <span id="sf-req-hint" class="hidden text-[var(--error)]">*</span></label>
+                <input id="sf-cust" class="field" placeholder="عميل نقدي" />
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">رقم التليفون</label>
+                <input id="sf-phone" type="tel" inputmode="tel" dir="ltr" class="field text-right tabular" placeholder="010..." />
+              </div>
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">ملاحظات</label>
+              <input id="sf-notes" class="field" placeholder="اختياري..." />
+            </div>
+          </form>
+        `,
+        footerHTML: `
+          <button type="button" class="btn btn-ghost" onclick="window._app.closeModal()">إلغاء</button>
+          <button type="button" id="sf-submit" class="btn btn-primary">حفظ الفاتورة</button>
+        `,
+        onMount: (root) => {
+          const itemSel = root.querySelector('#sf-item');
+          const nameIn = root.querySelector('#sf-name');
+          const qtyIn = root.querySelector('#sf-qty');
+          const priceIn = root.querySelector('#sf-price');
+          const costIn = root.querySelector('#sf-cost');
+          const discIn = root.querySelector('#sf-discount');
+          const paySel = root.querySelector('#sf-pay');
+          const paidIn = root.querySelector('#sf-paid');
+          const custIn = root.querySelector('#sf-cust');
+          const totalEl = root.querySelector('#sf-total-preview');
+          const reqHint = root.querySelector('#sf-req-hint');
+
+          const recalc = (syncPaid = true) => {
+            const total = Math.max(0, toNum(qtyIn.value) * toNum(priceIn.value) - toNum(discIn.value));
+            totalEl.textContent = fmtMoney(total);
+            if (syncPaid) {
+              paidIn.value = paySel.value === 'cash' ? total : 0;
+            }
+            reqHint.classList.toggle('hidden', paySel.value !== 'credit');
+          };
+
+          itemSel.addEventListener('change', () => {
+            const opt = itemSel.selectedOptions[0];
+            if (opt && opt.value) {
+              nameIn.value = opt.dataset.name;
+              priceIn.value = opt.dataset.price;
+              costIn.value = opt.dataset.cost;
+            }
+            recalc(true);
+          });
+          [qtyIn, priceIn, discIn].forEach((el) => el.addEventListener('input', () => recalc(paySel.value === 'cash')));
+          paySel.addEventListener('change', () => recalc(true));
+
+          root.querySelector('#sf-submit').onclick = () => {
+            const name = nameIn.value.trim();
+            const qty = Math.max(1, toNum(qtyIn.value));
+            const price = Math.max(0, toNum(priceIn.value));
+            const cost = Math.max(0, toNum(costIn.value));
+            const discount = Math.max(0, toNum(discIn.value));
+            const total = Math.max(0, qty * price - discount);
+            const payType = paySel.value;
+            const paidAmount = Math.min(total, Math.max(0, toNum(paidIn.value)));
+            const remaining = Math.max(0, total - paidAmount);
+            const customerName = custIn.value.trim();
+
+            if (!name) return toast('اكتب اسم الصنف', 'error');
+            if (remaining > 0 && !customerName) return toast('اكتب اسم العميل في المبيعات الآجلة', 'error');
+
+            const itemId = itemSel.value || null;
+            if (itemId) {
+              const inv = state.inventory.find((i) => i.id === itemId);
+              if (inv) inv.qty = Math.max(0, toNum(inv.qty) - qty);
+            }
+
+            const date = root.querySelector('#sf-date').value || todayISO();
+            state.sales.push({
+              id: uid('sal'),
+              saleNo: state.settings.nextSaleNo++,
+              date, itemId, itemName: name,
+              qty, unitCost: cost, unitPrice: price, discount, total,
+              payType: remaining > 0 ? 'credit' : payType,
+              paidAmount, remaining,
+              customerName: customerName || 'عميل نقدي',
+              customerPhone: root.querySelector('#sf-phone').value.trim(),
+              notes: root.querySelector('#sf-notes').value.trim(),
+              payments: paidAmount > 0 ? [{ date, amount: paidAmount, note: remaining > 0 ? 'دفعة أولى' : 'سداد كاش' }] : []
+            });
+            saveState();
+            closeModal();
+            toast('تم تسجيل عملية البيع بنجاح');
+            render();
+          };
+        }
+      });
+    }
+
+    // 2. Maintenance Intake / Edit Modal
+    function openRepairModal(editId = null) {
+      const existing = editId ? state.repairs.find((r) => r.id === editId) : null;
+      openModal({
+        title: existing ? `تعديل بيانات صيانة #${existing.ticketNo}` : 'استلام جهاز صيانة جديد',
+        wide: true,
+        bodyHTML: `
+          <form id="repair-form" class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">اسم العميل *</label>
+                <input id="rm-cust" class="field" value="${esc(existing?.customerName || '')}" placeholder="مثال: أحمد محمد" required />
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">رقم تليفون العميل *</label>
+                <input id="rm-phone" type="tel" inputmode="tel" dir="ltr" class="field text-right tabular" value="${esc(existing?.customerPhone || '')}" placeholder="01012345678" required />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">ماركة / نوع الجهاز *</label>
+                <select id="rm-brand" class="field">
+                  ${DEVICE_BRANDS.map((b) => `<option value="${esc(b)}" ${(existing?.deviceBrand || 'iPhone') === b ? 'selected' : ''}>${esc(b)}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">الموديل *</label>
+                <input id="rm-model" class="field" value="${esc(existing?.deviceModel || '')}" placeholder="مثال: 13 Pro Max / A54" required />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">نوع العطل *</label>
+                <select id="rm-fault-type" class="field">
+                  ${FAULT_TYPES.map((ft) => `<option value="${esc(ft)}" ${(existing?.faultType || 'شاشة') === ft ? 'selected' : ''}>${esc(ft)}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">تاريخ الاستلام</label>
+                <input id="rm-date" type="date" class="field tabular" value="${esc(existing?.receivedDate || todayISO())}" />
+              </div>
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">وصف العطل بالتفصيل *</label>
+              <textarea id="rm-fault-desc" rows="2" class="field" placeholder="مثال: الشاشة مكسورة والتاتش متوقف بعد وقوع الجهاز...">${esc(existing?.faultDesc || '')}</textarea>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">التكلفة المتوقعة</label>
+                <input id="rm-est" type="number" inputmode="decimal" min="0" step="any" class="field tabular" value="${existing?.estimatedCost ?? ''}" placeholder="0" />
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">عربون / مقدم</label>
+                <input id="rm-deposit" type="number" inputmode="decimal" min="0" step="any" class="field tabular" value="${existing?.deposit ?? 0}" ${existing ? 'disabled title="يُدار الدفع من شاشة التسليم والتحصيل"' : ''} />
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">الحالة</label>
+                <select id="rm-status" class="field text-xs">
+                  ${Object.entries(STATUS_META).map(([k, v]) => `<option value="${k}" ${(existing?.status || 'received') === k ? 'selected' : ''}>${v.label}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">ملحقات مستلمة (جراب/شاحن/شريحة)</label>
+                <input id="rm-acc" class="field" value="${esc(existing?.accessories || '')}" placeholder="بدون ملحقات" />
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">رمز فتح الشاشة (اختياري)</label>
+                <input id="rm-pass" class="field tabular" value="${esc(existing?.passcode || '')}" placeholder="Passcode" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">فترة الضمان المقترحة</label>
+                <select id="rm-warranty" class="field">
+                  ${WARRANTY_OPTIONS.map((w) => `<option value="${esc(w)}" ${(existing?.warranty || '14 يوم') === w ? 'selected' : ''}>${esc(w)}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">ملاحظات فنية / حالة الجهاز</label>
+                <input id="rm-notes" class="field" value="${esc(existing?.notes || '')}" placeholder="خدوش، تم إبلاغ العميل..." />
+              </div>
+            </div>
+          </form>
+        `,
+        footerHTML: `
+          <button type="button" class="btn btn-ghost" onclick="window._app.closeModal()">إلغاء</button>
+          <button type="button" id="rm-submit" class="btn btn-primary">${existing ? 'حفظ التعديلات' : 'استلام وتسجيل الجهاز'}</button>
+        `,
+        onMount: (root) => {
+          root.querySelector('#rm-submit').onclick = () => {
+            const customerName = root.querySelector('#rm-cust').value.trim();
+            const customerPhone = root.querySelector('#rm-phone').value.trim();
+            const deviceBrand = root.querySelector('#rm-brand').value;
+            const deviceModel = root.querySelector('#rm-model').value.trim();
+            const faultType = root.querySelector('#rm-fault-type').value;
+            const faultDesc = root.querySelector('#rm-fault-desc').value.trim();
+            const receivedDate = root.querySelector('#rm-date').value || todayISO();
+            const estimatedCost = Math.max(0, toNum(root.querySelector('#rm-est').value));
+            const status = root.querySelector('#rm-status').value;
+
+            if (!customerName || !customerPhone) return toast('اكتب اسم العميل ورقم تليفونه', 'error');
+            if (!deviceModel) return toast('اكتب موديل الجهاز', 'error');
+            if (!faultDesc) return toast('اكتب وصف العطل', 'error');
+
+            if (existing) {
+              existing.customerName = customerName;
+              existing.customerPhone = customerPhone;
+              existing.deviceBrand = deviceBrand;
+              existing.deviceModel = deviceModel;
+              existing.faultType = faultType;
+              existing.faultDesc = faultDesc;
+              existing.receivedDate = receivedDate;
+              existing.estimatedCost = estimatedCost;
+              existing.status = status;
+              existing.accessories = root.querySelector('#rm-acc').value.trim();
+              existing.passcode = root.querySelector('#rm-pass').value.trim();
+              existing.warranty = root.querySelector('#rm-warranty').value;
+              existing.notes = root.querySelector('#rm-notes').value.trim();
+              if (existing.status === 'delivered' && !existing.deliveryDate) existing.deliveryDate = todayISO();
+              if (existing.status !== 'delivered') existing.remaining = Math.max(0, toNum(existing.finalPrice ?? estimatedCost) - toNum(existing.paidAmount));
+              toast('تم تحديث بيانات الصيانة');
+            } else {
+              const deposit = Math.max(0, toNum(root.querySelector('#rm-deposit').value));
+              state.repairs.push({
+                id: uid('rep'),
+                ticketNo: state.settings.nextTicketNo++,
+                receivedDate,
+                customerName, customerPhone, deviceBrand, deviceModel,
+                faultType, faultDesc,
+                accessories: root.querySelector('#rm-acc').value.trim(),
+                passcode: root.querySelector('#rm-pass').value.trim(),
+                conditionNotes: '',
+                status,
+                estimatedCost, deposit,
+                partsUsed: [],
+                deliveryDate: null,
+                finalPrice: null,
+                payType: null,
+                paidAmount: deposit,
+                remaining: Math.max(0, estimatedCost - deposit),
+                warranty: root.querySelector('#rm-warranty').value,
+                payments: deposit > 0 ? [{ date: receivedDate, amount: deposit, note: 'عربون الاستلام' }] : [],
+                notes: root.querySelector('#rm-notes').value.trim()
+              });
+              toast('تم استلام الجهاز بنجاح');
+              ui.tab = 'repairs';
+            }
+            saveState();
+            closeModal();
+            render();
+          };
+        }
+      });
+    }
+
+    // 3. Add Spare Part to Repair (from Inventory OR Purchase linked to Supplier!)
+    function openAddPartToRepairModal(repairId) {
+      const r = state.repairs.find((x) => x.id === repairId);
+      if (!r) return;
+      const partsInv = state.inventory.filter((i) => i.kind === 'part');
+      openModal({
+        title: `إضافة قطعة غيار لصيانة #${r.ticketNo}`,
+        bodyHTML: `
+          <div class="rounded-xl p-2.5 tint-muted text-xs">
+            الجهاز: <strong class="text-[var(--foreground)]">${esc(r.deviceBrand)} ${esc(r.deviceModel)}</strong> — ${esc(r.customerName)}
+          </div>
+          <div class="grid grid-cols-2 gap-1.5 bg-[var(--content)] p-1 rounded-xl border border-[var(--card-border)]">
+            <button type="button" id="ap-mode-buy" class="btn btn-sm btn-primary">شراء جديد من مورد</button>
+            <button type="button" id="ap-mode-inv" class="btn btn-sm border-0 bg-transparent text-[var(--muted-foreground)]">سحب من المخزن</button>
+          </div>
+
+          <div id="ap-buy-box" class="space-y-2.5">
+            <div>
+              <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">اسم المورد *</label>
+              <input id="ap-supplier" list="ap-sup-list" class="field" placeholder="اكتب أو اختر اسم المورد" />
+              <datalist id="ap-sup-list">${supplierOptionsHTML()}</datalist>
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">اسم قطعة الغيار *</label>
+              <input id="ap-name" class="field" placeholder="مثال: شاشة iPhone 13 Pro OLED" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">الكمية</label>
+                <input id="ap-qty" type="number" inputmode="numeric" min="1" value="1" class="field tabular" />
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">سعر القطعة</label>
+                <input id="ap-cost" type="number" inputmode="decimal" min="0" step="any" value="0" class="field tabular" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">حالة الدفع للمورد</label>
+                <select id="ap-pay" class="field">
+                  <option value="cash">كاش للمورد</option>
+                  <option value="credit">آجل للمورد</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">المدفوع للمورد الآن</label>
+                <input id="ap-paid" type="number" inputmode="decimal" min="0" step="any" value="0" class="field tabular" />
+              </div>
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">رقم فاتورة المورد / ملاحظات</label>
+              <input id="ap-notes" class="field" placeholder="اختياري..." />
+            </div>
+          </div>
+
+          <div id="ap-inv-box" class="space-y-2.5 hidden">
+            <div>
+              <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">اختر قطعة من المخزون</label>
+              <select id="ap-inv-sel" class="field">
+                ${partsInv.length === 0 ? `<option value="">لا توجد قطع غيار مسجلة بالمخزن</option>` : partsInv.map((p) => `<option value="${p.id}" data-cost="${p.cost}" data-name="${esc(p.name)}" data-sup="${esc(p.supplierName || 'المخزن')}">${esc(p.name)} (متوفر: ${p.qty} · ${fmtMoney(p.cost)})</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">الكمية المسحوبة</label>
+              <input id="ap-inv-qty" type="number" inputmode="numeric" min="1" value="1" class="field tabular" />
+            </div>
+          </div>
+        `,
+        footerHTML: `
+          <button type="button" class="btn btn-ghost" onclick="window._app.closeModal()">إلغاء</button>
+          <button type="button" id="ap-submit" class="btn btn-primary">ربط القطعة بالجهاز</button>
+        `,
+        onMount: (root) => {
+          let mode = 'buy';
+          const btnBuy = root.querySelector('#ap-mode-buy');
+          const btnInv = root.querySelector('#ap-mode-inv');
+          const buyBox = root.querySelector('#ap-buy-box');
+          const invBox = root.querySelector('#ap-inv-box');
+          const qtyIn = root.querySelector('#ap-qty');
+          const costIn = root.querySelector('#ap-cost');
+          const paySel = root.querySelector('#ap-pay');
+          const paidIn = root.querySelector('#ap-paid');
+
+          const syncPaid = () => {
+            const total = toNum(qtyIn.value) * toNum(costIn.value);
+            paidIn.value = paySel.value === 'cash' ? total : 0;
+          };
+          qtyIn.addEventListener('input', () => { if (paySel.value === 'cash') syncPaid(); });
+          costIn.addEventListener('input', () => { if (paySel.value === 'cash') syncPaid(); });
+          paySel.addEventListener('change', syncPaid);
+
+          btnBuy.onclick = () => {
+            mode = 'buy';
+            btnBuy.className = 'btn btn-sm btn-primary';
+            btnInv.className = 'btn btn-sm border-0 bg-transparent text-[var(--muted-foreground)]';
+            buyBox.classList.remove('hidden');
+            invBox.classList.add('hidden');
+          };
+          btnInv.onclick = () => {
+            mode = 'inv';
+            btnInv.className = 'btn btn-sm btn-primary';
+            btnBuy.className = 'btn btn-sm border-0 bg-transparent text-[var(--muted-foreground)]';
+            invBox.classList.remove('hidden');
+            buyBox.classList.add('hidden');
+          };
+
+          root.querySelector('#ap-submit').onclick = () => {
+            const today = todayISO();
+            if (mode === 'buy') {
+              const supplierName = root.querySelector('#ap-supplier').value.trim();
+              const partName = root.querySelector('#ap-name').value.trim();
+              const qty = Math.max(1, toNum(qtyIn.value));
+              const unitCost = Math.max(0, toNum(costIn.value));
+              const total = qty * unitCost;
+              const paidAmount = Math.min(total, Math.max(0, toNum(paidIn.value)));
+              const remaining = Math.max(0, total - paidAmount);
+              if (!supplierName) return toast('اكتب اسم المورد', 'error');
+              if (!partName) return toast('اكتب اسم قطعة الغيار', 'error');
+
+              ensureSupplier(supplierName);
+              const purId = uid('pur');
+              state.purchases.push({
+                id: purId,
+                purchaseNo: state.settings.nextPurchaseNo++,
+                date: today,
+                kind: 'part',
+                supplierName,
+                itemId: null,
+                itemName: partName,
+                qty, unitCost, total,
+                payType: remaining > 0 ? 'credit' : paySel.value,
+                paidAmount, remaining,
+                repairId: r.id,
+                ticketNo: r.ticketNo,
+                invoiceNo: '',
+                notes: root.querySelector('#ap-notes').value.trim() || `مشتراة لصيانة #${r.ticketNo}`,
+                payments: paidAmount > 0 ? [{ date: today, amount: paidAmount, note: remaining > 0 ? 'دفعة أولى' : 'كاش' }] : []
+              });
+              r.partsUsed.push({
+                id: uid('pu'), source: 'purchase', itemId: null, purchaseId: purId,
+                partName, supplierName, qty, unitCost, totalCost: total, date: today
+              });
+              toast('تم تسجيل شراء القطعة وربطها بالمورد والجهاز');
+            } else {
+              const sel = root.querySelector('#ap-inv-sel');
+              const itemId = sel.value;
+              if (!itemId) return toast('اختر قطعة غيار من المخزن', 'error');
+              const inv = state.inventory.find((i) => i.id === itemId);
+              if (!inv) return;
+              const qty = Math.max(1, toNum(root.querySelector('#ap-inv-qty').value));
+              if (qty > toNum(inv.qty)) return toast(`المتوفر بالمخزن ${inv.qty} فقط`, 'error');
+              inv.qty = Math.max(0, toNum(inv.qty) - qty);
+              r.partsUsed.push({
+                id: uid('pu'), source: 'inventory', itemId: inv.id, purchaseId: null,
+                partName: inv.name, supplierName: inv.supplierName || 'المخزن',
+                qty, unitCost: toNum(inv.cost), totalCost: qty * toNum(inv.cost), date: today
+              });
+              toast('تم خصم القطعة من المخزن وربطها بالجهاز');
+            }
+            if (r.status === 'received' || r.status === 'waiting_part') r.status = 'in_progress';
+            saveState();
+            closeModal();
+            render();
+          };
+        }
+      });
+    }
+
+    // 4. Deliver Device Modal (Cash / Credit)
+    function openDeliverModal(repairId) {
+      const r = state.repairs.find((x) => x.id === repairId);
+      if (!r) return;
+      const partsCost = calcRepairPartsCost(r);
+      const suggestedFinal = toNum(r.finalPrice ?? r.estimatedCost);
+      const prevPaid = toNum(r.paidAmount);
+
+      openModal({
+        title: `تسليم الجهاز #${r.ticketNo}`,
+        bodyHTML: `
+          <div class="rounded-xl p-3 tint-muted text-xs space-y-1">
+            <div><strong class="text-[var(--foreground)]">${esc(r.deviceBrand)} ${esc(r.deviceModel)}</strong> — ${esc(r.faultType)}</div>
+            <div>العميل: <strong class="text-[var(--foreground)]">${esc(r.customerName)}</strong> · <span dir="ltr" class="tabular">${esc(r.customerPhone)}</span></div>
+            <div class="tabular">تكلفة قطع الغيار: <strong>${fmtMoney(partsCost)}</strong> · المدفوع سابقاً (عربون): <strong>${fmtMoney(prevPaid)}</strong></div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">المبلغ النهائي للصيانة</label>
+              <input id="dl-final" type="number" inputmode="decimal" min="0" step="any" class="field tabular" value="${suggestedFinal}" />
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">تاريخ التسليم</label>
+              <input id="dl-date" type="date" class="field tabular" value="${todayISO()}" />
+            </div>
+          </div>
+
+          <div class="rounded-xl p-3 tint-primary flex items-center justify-between text-sm font-bold">
+            <span>المتبقي عند التسليم</span>
+            <span id="dl-due-preview" class="tabular text-base">0 ${esc(state.settings.currency)}</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">طريقة التسليم / الدفع *</label>
+              <select id="dl-pay" class="field font-semibold">
+                <option value="cash">تسليم كاش</option>
+                <option value="credit">تسليم آجل</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">المستلَم الآن عند التسليم</label>
+              <input id="dl-paid-now" type="number" inputmode="decimal" min="0" step="any" class="field tabular" value="${Math.max(0, suggestedFinal - prevPaid)}" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">الضمان</label>
+              <select id="dl-warranty" class="field">
+                ${WARRANTY_OPTIONS.map((w) => `<option value="${esc(w)}" ${(r.warranty || '14 يوم') === w ? 'selected' : ''}>${esc(w)}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">ملاحظات التسليم</label>
+              <input id="dl-notes" class="field" placeholder="تم تجربة الجهاز أمام العميل..." />
+            </div>
+          </div>
+          <div id="dl-profit-preview" class="text-xs text-[var(--success)] font-semibold tabular text-center"></div>
+        `,
+        footerHTML: `
+          <button type="button" class="btn btn-ghost" onclick="window._app.closeModal()">إلغاء</button>
+          <button type="button" id="dl-submit" class="btn btn-success">${ICONS.delivery}<span>تأكيد التسليم</span></button>
+        `,
+        onMount: (root) => {
+          const finalIn = root.querySelector('#dl-final');
+          const paySel = root.querySelector('#dl-pay');
+          const paidNowIn = root.querySelector('#dl-paid-now');
+          const dueEl = root.querySelector('#dl-due-preview');
+          const profitEl = root.querySelector('#dl-profit-preview');
+
+          const recalc = (syncPaid = true) => {
+            const fp = Math.max(0, toNum(finalIn.value));
+            const due = Math.max(0, fp - prevPaid);
+            dueEl.textContent = fmtMoney(due);
+            if (syncPaid) paidNowIn.value = paySel.value === 'cash' ? due : 0;
+            const profit = fp - partsCost;
+            profitEl.textContent = `صافي ربح الصيانة بعد خصم قطع الغيار: ${fmtMoney(profit)}`;
+            profitEl.className = `text-xs font-semibold tabular text-center ${profit >= 0 ? 'text-[var(--success)]' : 'text-[var(--error)]'}`;
+          };
+          finalIn.addEventListener('input', () => recalc(paySel.value === 'cash'));
+          paySel.addEventListener('change', () => recalc(true));
+          recalc(true);
+
+          root.querySelector('#dl-submit').onclick = () => {
+            const fp = Math.max(0, toNum(finalIn.value));
+            const deliveryDate = root.querySelector('#dl-date').value || todayISO();
+            const due = Math.max(0, fp - prevPaid);
+            const paidNow = Math.min(due, Math.max(0, toNum(paidNowIn.value)));
+            const totalPaid = prevPaid + paidNow;
+            const remaining = Math.max(0, fp - totalPaid);
+            const payType = remaining > 0 ? 'credit' : paySel.value;
+
+            r.finalPrice = fp;
+            r.deliveryDate = deliveryDate;
+            r.status = 'delivered';
+            r.payType = payType;
+            r.paidAmount = totalPaid;
+            r.remaining = remaining;
+            r.warranty = root.querySelector('#dl-warranty').value;
+            const extraNote = root.querySelector('#dl-notes').value.trim();
+            if (extraNote) r.notes = (r.notes ? r.notes + ' · ' : '') + extraNote;
+            if (!Array.isArray(r.payments)) r.payments = [];
+            if (paidNow > 0) {
+              r.payments.push({ date: deliveryDate, amount: paidNow, note: remaining > 0 ? 'دفعة عند التسليم (آجل)' : 'تسليم كاش' });
+            }
+            saveState();
+            closeModal();
+            toast(remaining > 0 ? `تم التسليم (آجل) — متبقي ${fmtMoney(remaining)}` : 'تم التسليم كاش وتحصيل كامل المبلغ');
+            render();
+          };
+        }
+      });
+    }
+
+    // 5. Purchase Modal (Accessory or Spare Part with Supplier Name!)
+    function openPurchaseModal(preset = {}) {
+      const repairsOpen = state.repairs.filter((r) => r.status !== 'delivered' && r.status !== 'returned');
+      const presetInv = preset.itemId ? state.inventory.find((i) => i.id === preset.itemId) : null;
+
+      openModal({
+        title: 'تسجيل فاتورة شراء / قطع غيار (مورد)',
+        wide: true,
+        bodyHTML: `
+          <form id="pur-form" class="space-y-3">
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">اسم المورد *</label>
+                <input id="pf-supplier" list="pf-sup-list" class="field" value="${esc(preset.supplierName || presetInv?.supplierName || '')}" placeholder="اكتب أو اختر المورد" required />
+                <datalist id="pf-sup-list">${supplierOptionsHTML()}</datalist>
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">نوع المشتريات</label>
+                <select id="pf-kind" class="field">
+                  <option value="accessory" ${(presetInv?.kind || preset.kind || 'accessory') === 'accessory' ? 'selected' : ''}>إكسسوارات للمخزون</option>
+                  <option value="part" ${(presetInv?.kind || preset.kind) === 'part' ? 'selected' : ''}>قطع غيار</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">تحديث صنف موجود بالمخزن (اختياري)</label>
+                <select id="pf-item" class="field">
+                  <option value="">— صنف جديد / مباشر —</option>
+                  ${state.inventory.map((i) => `<option value="${i.id}" data-kind="${i.kind}" data-name="${esc(i.name)}" data-cost="${i.cost}" data-sup="${esc(i.supplierName || '')}" ${preset.itemId === i.id ? 'selected' : ''}>${esc(i.name)} (${i.kind === 'part' ? 'غيار' : 'إكسسوار'} · متوفر: ${i.qty})</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">أو ربط قطعة الغيار بصيانة جهاز محدد</label>
+                <select id="pf-repair" class="field">
+                  <option value="">— غير مرتبط بصيانة (إضافة للمخزن) —</option>
+                  ${repairsOpen.map((r) => `<option value="${r.id}">#${r.ticketNo} — ${esc(r.deviceBrand)} ${esc(r.deviceModel)} (${esc(r.customerName)})</option>`).join('')}
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">اسم الصنف / قطعة الغيار *</label>
+              <input id="pf-name" class="field" value="${esc(presetInv?.name || '')}" placeholder="مثال: شاحن أصلي أو بطارية iPhone 13" required />
+            </div>
+
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">الكمية</label>
+                <input id="pf-qty" type="number" inputmode="numeric" min="1" value="1" class="field tabular" />
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">سعر الشراء للقطعة</label>
+                <input id="pf-cost" type="number" inputmode="decimal" min="0" step="any" value="${presetInv?.cost ?? 0}" class="field tabular" />
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">التاريخ</label>
+                <input id="pf-date" type="date" value="${todayISO()}" class="field tabular" />
+              </div>
+            </div>
+
+            <div id="pf-new-sell-wrap" class="grid grid-cols-2 gap-2 ${presetInv ? 'hidden' : ''}">
+              <label class="flex items-center gap-2 text-xs text-[var(--foreground)] cursor-pointer col-span-2">
+                <input id="pf-add-inv" type="checkbox" checked class="accent-[var(--primary)] w-4 h-4" />
+                <span>إضافة هذا الصنف تلقائياً إلى المخزون (في حال عدم ربطه بصيانة جهاز)</span>
+              </label>
+              <div id="pf-sell-price-box">
+                <label class="text-xs text-[var(--muted-foreground)] block mb-1">سعر البيع المقترح (للإكسسوار)</label>
+                <input id="pf-sell-price" type="number" inputmode="decimal" min="0" step="any" value="0" class="field tabular" />
+              </div>
+              <div>
+                <label class="text-xs text-[var(--muted-foreground)] block mb-1">رقم فاتورة المورد</label>
+                <input id="pf-inv-no" class="field tabular" placeholder="اختياري" />
+              </div>
+            </div>
+
+            <div class="rounded-xl p-3 tint-primary flex items-center justify-between text-sm font-bold">
+              <span>إجمالي الفاتورة</span>
+              <span id="pf-total-preview" class="tabular text-base">0 ${esc(state.settings.currency)}</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">طريقة السداد للمورد</label>
+                <select id="pf-pay" class="field">
+                  <option value="cash">كاش</option>
+                  <option value="credit">آجل</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">المدفوع للمورد الآن</label>
+                <input id="pf-paid" type="number" inputmode="decimal" min="0" step="any" value="0" class="field tabular" />
+              </div>
+            </div>
+
+            <div>
+              <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">ملاحظات</label>
+              <input id="pf-notes" class="field" placeholder="اختياري..." />
+            </div>
+          </form>
+        `,
+        footerHTML: `
+          <button type="button" class="btn btn-ghost" onclick="window._app.closeModal()">إلغاء</button>
+          <button type="button" id="pf-submit" class="btn btn-primary">حفظ المشتريات</button>
+        `,
+        onMount: (root) => {
+          const itemSel = root.querySelector('#pf-item');
+          const kindSel = root.querySelector('#pf-kind');
+          const repairSel = root.querySelector('#pf-repair');
+          const supIn = root.querySelector('#pf-supplier');
+          const nameIn = root.querySelector('#pf-name');
+          const qtyIn = root.querySelector('#pf-qty');
+          const costIn = root.querySelector('#pf-cost');
+          const paySel = root.querySelector('#pf-pay');
+          const paidIn = root.querySelector('#pf-paid');
+          const totalEl = root.querySelector('#pf-total-preview');
+
+          const recalc = (syncPaid = true) => {
+            const total = Math.max(0, toNum(qtyIn.value) * toNum(costIn.value));
+            totalEl.textContent = fmtMoney(total);
+            if (syncPaid) paidIn.value = paySel.value === 'cash' ? total : 0;
+          };
+
+          itemSel.addEventListener('change', () => {
+            const opt = itemSel.selectedOptions[0];
+            if (opt && opt.value) {
+              nameIn.value = opt.dataset.name;
+              costIn.value = opt.dataset.cost;
+              kindSel.value = opt.dataset.kind;
+              if (!supIn.value && opt.dataset.sup) supIn.value = opt.dataset.sup;
+            }
+            recalc(true);
+          });
+          repairSel.addEventListener('change', () => {
+            if (repairSel.value) kindSel.value = 'part';
+          });
+          qtyIn.addEventListener('input', () => recalc(paySel.value === 'cash'));
+          costIn.addEventListener('input', () => recalc(paySel.value === 'cash'));
+          paySel.addEventListener('change', () => recalc(true));
+          recalc(true);
+
+          root.querySelector('#pf-submit').onclick = () => {
+            const supplierName = supIn.value.trim();
+            const itemName = nameIn.value.trim();
+            const kind = kindSel.value;
+            const qty = Math.max(1, toNum(qtyIn.value));
+            const unitCost = Math.max(0, toNum(costIn.value));
+            const total = qty * unitCost;
+            const paidAmount = Math.min(total, Math.max(0, toNum(paidIn.value)));
+            const remaining = Math.max(0, total - paidAmount);
+            const date = root.querySelector('#pf-date').value || todayISO();
+            const repairId = repairSel.value || null;
+            let itemId = itemSel.value || null;
+
+            if (!supplierName) return toast('اكتب اسم المورد', 'error');
+            if (!itemName) return toast('اكتب اسم الصنف أو قطعة الغيار', 'error');
+
+            ensureSupplier(supplierName);
+            const purId = uid('pur');
+            let ticketNo = null;
+
+            if (repairId) {
+              const rep = state.repairs.find((x) => x.id === repairId);
+              if (rep) {
+                ticketNo = rep.ticketNo;
+                rep.partsUsed.push({
+                  id: uid('pu'), source: 'purchase', itemId: null, purchaseId: purId,
+                  partName: itemName, supplierName, qty, unitCost, totalCost: total, date
+                });
+                if (rep.status === 'received' || rep.status === 'waiting_part') rep.status = 'in_progress';
+              }
+            } else if (itemId) {
+              const inv = state.inventory.find((i) => i.id === itemId);
+              if (inv) {
+                inv.qty = toNum(inv.qty) + qty;
+                inv.cost = unitCost;
+                inv.supplierName = supplierName;
+              }
+            } else if (root.querySelector('#pf-add-inv')?.checked) {
+              itemId = uid('inv');
+              state.inventory.push({
+                id: itemId, name: itemName, kind, category: kind === 'part' ? 'قطع غيار' : 'إكسسوارات',
+                brandModel: '', qty, cost: unitCost,
+                price: kind === 'accessory' ? Math.max(0, toNum(root.querySelector('#pf-sell-price')?.value)) : 0,
+                supplierName, minQty: state.settings.lowStockThreshold || 3, sku: ''
+              });
+            }
+
+            state.purchases.push({
+              id: purId, purchaseNo: state.settings.nextPurchaseNo++,
+              date, kind, supplierName, itemId: repairId ? null : itemId,
+              itemName, qty, unitCost, total,
+              payType: remaining > 0 ? 'credit' : paySel.value,
+              paidAmount, remaining,
+              repairId, ticketNo,
+              invoiceNo: root.querySelector('#pf-inv-no')?.value.trim() || '',
+              notes: root.querySelector('#pf-notes').value.trim(),
+              payments: paidAmount > 0 ? [{ date, amount: paidAmount, note: remaining > 0 ? 'دفعة أولى' : 'كاش' }] : []
+            });
+            saveState();
+            closeModal();
+            toast('تم تسجيل فاتورة الشراء وتحديث الحسابات');
+            render();
+          };
+        }
+      });
+    }
+
+    // 6. Inventory Item Modal
+    function openInventoryModal(editId = null) {
+      const existing = editId ? state.inventory.find((i) => i.id === editId) : null;
+      openModal({
+        title: existing ? 'تعديل صنف بالمخزون' : 'إضافة صنف جديد للمخزون',
+        bodyHTML: `
+          <div class="space-y-3">
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">النوع</label>
+                <select id="iv-kind" class="field">
+                  <option value="accessory" ${(existing?.kind || 'accessory') === 'accessory' ? 'selected' : ''}>إكسسوار</option>
+                  <option value="part" ${existing?.kind === 'part' ? 'selected' : ''}>قطعة غيار</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">التصنيف</label>
+                <input id="iv-cat" class="field" value="${esc(existing?.category || '')}" placeholder="شواحن / شاشات..." />
+              </div>
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">اسم الصنف *</label>
+              <input id="iv-name" class="field" value="${esc(existing?.name || '')}" placeholder="مثال: اسكرينة iPhone 14 Pro" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">الموديل المتوافق</label>
+                <input id="iv-model" class="field" value="${esc(existing?.brandModel || '')}" placeholder="مثال: iPhone 14 Pro" />
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">اسم المورد</label>
+                <input id="iv-sup" list="iv-sup-list" class="field" value="${esc(existing?.supplierName || '')}" placeholder="المورد" />
+                <datalist id="iv-sup-list">${supplierOptionsHTML()}</datalist>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div>
+                <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">الكمية</label>
+                <input id="iv-qty" type="number" inputmode="numeric" min="0" class="field tabular" value="${existing?.qty ?? 0}" />
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">حد التنبيه</label>
+                <input id="iv-min" type="number" inputmode="numeric" min="0" class="field tabular" value="${existing?.minQty ?? 3}" />
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">التكلفة</label>
+                <input id="iv-cost" type="number" inputmode="decimal" min="0" step="any" class="field tabular" value="${existing?.cost ?? 0}" />
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">سعر البيع</label>
+                <input id="iv-price" type="number" inputmode="decimal" min="0" step="any" class="field tabular" value="${existing?.price ?? 0}" />
+              </div>
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">كود الصنف SKU (اختياري)</label>
+              <input id="iv-sku" class="field tabular" value="${esc(existing?.sku || '')}" placeholder="مثال: CHG-20W" />
+            </div>
+          </div>
+        `,
+        footerHTML: `
+          <button type="button" class="btn btn-ghost" onclick="window._app.closeModal()">إلغاء</button>
+          <button type="button" id="iv-submit" class="btn btn-primary">حفظ</button>
+        `,
+        onMount: (root) => {
+          root.querySelector('#iv-submit').onclick = () => {
+            const name = root.querySelector('#iv-name').value.trim();
+            if (!name) return toast('اكتب اسم الصنف', 'error');
+            const supplierName = root.querySelector('#iv-sup').value.trim();
+            if (supplierName) ensureSupplier(supplierName);
+            const obj = {
+              kind: root.querySelector('#iv-kind').value,
+              category: root.querySelector('#iv-cat').value.trim(),
+              name,
+              brandModel: root.querySelector('#iv-model').value.trim(),
+              supplierName,
+              qty: Math.max(0, toNum(root.querySelector('#iv-qty').value)),
+              minQty: Math.max(0, toNum(root.querySelector('#iv-min').value)),
+              cost: Math.max(0, toNum(root.querySelector('#iv-cost').value)),
+              price: Math.max(0, toNum(root.querySelector('#iv-price').value)),
+              sku: root.querySelector('#iv-sku').value.trim()
+            };
+            if (existing) Object.assign(existing, obj);
+            else state.inventory.push({ id: uid('inv'), ...obj });
+            saveState();
+            closeModal();
+            toast(existing ? 'تم تعديل الصنف' : 'تمت إضافة الصنف للمخزون');
+            render();
+          };
+        }
+      });
+    }
+
+    // 7. Supplier Modal
+    function openSupplierModal(editId = null) {
+      const existing = editId ? state.suppliers.find((s) => s.id === editId) : null;
+      openModal({
+        title: existing ? 'تعديل بيانات المورد' : 'إضافة مورد جديد',
+        bodyHTML: `
+          <div class="space-y-3">
+            <div>
+              <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">اسم المورد *</label>
+              <input id="sp-name" class="field" value="${esc(existing?.name || '')}" placeholder="مثال: شركة النور لقطع الغيار" />
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">رقم التليفون</label>
+              <input id="sp-phone" type="tel" inputmode="tel" dir="ltr" class="field text-right tabular" value="${esc(existing?.phone || '')}" placeholder="010..." />
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">التخصص (شاشات / إكسسوارات / بورد...)</label>
+              <input id="sp-spec" class="field" value="${esc(existing?.specialty || '')}" placeholder="قطع غيار وآيسيهات" />
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">ملاحظات</label>
+              <input id="sp-notes" class="field" value="${esc(existing?.notes || '')}" placeholder="اختياري" />
+            </div>
+          </div>
+        `,
+        footerHTML: `
+          <button type="button" class="btn btn-ghost" onclick="window._app.closeModal()">إلغاء</button>
+          <button type="button" id="sp-submit" class="btn btn-primary">حفظ</button>
+        `,
+        onMount: (root) => {
+          root.querySelector('#sp-submit').onclick = () => {
+            const name = root.querySelector('#sp-name').value.trim();
+            if (!name) return toast('اكتب اسم المورد', 'error');
+            const data = {
+              name,
+              phone: root.querySelector('#sp-phone').value.trim(),
+              specialty: root.querySelector('#sp-spec').value.trim(),
+              notes: root.querySelector('#sp-notes').value.trim()
+            };
+            if (existing) Object.assign(existing, data);
+            else state.suppliers.push({ id: uid('sup'), ...data });
+            saveState();
+            closeModal();
+            toast('تم حفظ بيانات المورد');
+            render();
+          };
+        }
+      });
+    }
+
+    // 8. Payment Collection Modals (Customer Credit & Supplier Debt)
+    function openPaymentModal({ title, summary, remaining, onPay }) {
+      openModal({
+        title,
+        bodyHTML: `
+          <div class="rounded-xl p-3 tint-muted text-xs">${summary}</div>
+          <div class="rounded-xl p-3 tint-warning flex items-center justify-between text-sm font-bold">
+            <span>المتبقي حالياً</span>
+            <span class="tabular">${fmtMoney(remaining)}</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">المبلغ المدفوع الآن</label>
+              <input id="pay-amt" type="number" inputmode="decimal" min="0.01" max="${remaining}" step="any" class="field tabular" value="${remaining}" />
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">التاريخ</label>
+              <input id="pay-date" type="date" class="field tabular" value="${todayISO()}" />
+            </div>
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">ملاحظة</label>
+            <input id="pay-note" class="field" placeholder="سداد دفعة / سداد كامل" />
+          </div>
+        `,
+        footerHTML: `
+          <button type="button" class="btn btn-ghost" onclick="window._app.closeModal()">إلغاء</button>
+          <button type="button" id="pay-submit" class="btn btn-success">تسجيل الدفعة</button>
+        `,
+        onMount: (root) => {
+          root.querySelector('#pay-submit').onclick = () => {
+            const amt = Math.min(remaining, Math.max(0, toNum(root.querySelector('#pay-amt').value)));
+            if (amt <= 0) return toast('اكتب مبلغ صحيح', 'error');
+            onPay(amt, root.querySelector('#pay-date').value || todayISO(), root.querySelector('#pay-note').value.trim());
+            saveState();
+            closeModal();
+            toast('تم تسجيل الدفعة بنجاح');
+            render();
+          };
+        }
+      });
+    }
+
+    function openCollectSaleModal(saleId) {
+      const s = state.sales.find((x) => x.id === saleId);
+      if (!s) return;
+      openPaymentModal({
+        title: `تحصيل آجل — فاتورة #${s.saleNo}`,
+        summary: `العميل: <strong>${esc(s.customerName)}</strong> · الصنف: ${esc(s.itemName)}`,
+        remaining: toNum(s.remaining),
+        onPay: (amt, date, note) => {
+          s.paidAmount = toNum(s.paidAmount) + amt;
+          s.remaining = Math.max(0, toNum(s.total) - s.paidAmount);
+          if (!Array.isArray(s.payments)) s.payments = [];
+          s.payments.push({ date, amount: amt, note: note || 'تحصيل آجل' });
+        }
+      });
+    }
+
+    function openCollectRepairModal(repairId) {
+      const r = state.repairs.find((x) => x.id === repairId);
+      if (!r) return;
+      openPaymentModal({
+        title: `تحصيل آجل صيانة — #${r.ticketNo}`,
+        summary: `العميل: <strong>${esc(r.customerName)}</strong> · ${esc(r.deviceBrand)} ${esc(r.deviceModel)}`,
+        remaining: toNum(r.remaining),
+        onPay: (amt, date, note) => {
+          r.paidAmount = toNum(r.paidAmount) + amt;
+          r.remaining = Math.max(0, toNum(r.finalPrice ?? r.estimatedCost) - r.paidAmount);
+          if (!Array.isArray(r.payments)) r.payments = [];
+          r.payments.push({ date, amount: amt, note: note || 'تحصيل آجل' });
+        }
+      });
+    }
+
+    function openPaySupplierModal(purchaseId) {
+      const p = state.purchases.find((x) => x.id === purchaseId);
+      if (!p) return;
+      openPaymentModal({
+        title: `سداد للمورد — فاتورة #${p.purchaseNo}`,
+        summary: `المورد: <strong>${esc(p.supplierName)}</strong> · الصنف: ${esc(p.itemName)}`,
+        remaining: toNum(p.remaining),
+        onPay: (amt, date, note) => {
+          p.paidAmount = toNum(p.paidAmount) + amt;
+          p.remaining = Math.max(0, toNum(p.total) - p.paidAmount);
+          if (!Array.isArray(p.payments)) p.payments = [];
+          p.payments.push({ date, amount: amt, note: note || 'سداد للمورد' });
+        }
+      });
+    }
+
+    // 9. Receipt Modal (Printable + Copy for WhatsApp)
+    function openReceipt(title, receiptHTML, waPlainText, waPhone = '') {
+      openModal({
+        title,
+        bodyHTML: `<div id="print-area" class="bg-[var(--content)] border border-[var(--border)] rounded-xl p-4 space-y-3 text-sm">${receiptHTML}</div>`,
+        footerHTML: `
+          <button type="button" id="rc-copy" class="btn btn-secondary btn-sm">${ICONS.copy}<span>نسخ النص</span></button>
+          ${waPhone ? `<a href="https://wa.me/${normalizePhoneWA(waPhone)}?text=${encodeURIComponent(waPlainText)}" target="_blank" rel="noopener" class="btn btn-success btn-sm">${ICONS.whatsapp}<span>واتساب</span></a>` : ''}
+          <button type="button" onclick="window.print()" class="btn btn-primary btn-sm">${ICONS.print}<span>طباعة</span></button>
+        `,
+        onMount: (root) => {
+          root.querySelector('#rc-copy').onclick = () => {
+            navigator.clipboard?.writeText(waPlainText).then(() => toast('تم نسخ نص الإيصال')).catch(() => toast('لم يتم النسخ تلقائياً', 'warning'));
+          };
+        }
+      });
+    }
+
+    function openSaleReceipt(saleId) {
+      const s = state.sales.find((x) => x.id === saleId);
+      if (!s) return;
+      const html = `
+        <div class="text-center border-b border-[var(--card-border)] pb-2">
+          <div class="font-bold text-base">${esc(state.settings.shopName)}</div>
+          <div class="text-xs text-[var(--muted-foreground)]">${esc(state.settings.address)} · <span dir="ltr">${esc(state.settings.phone)}</span></div>
+          <div class="text-xs font-bold mt-1">إيصال مبيعات #${s.saleNo} — ${esc(s.date)}</div>
+        </div>
+        <div class="space-y-1.5 text-xs">
+          <div class="flex justify-between"><span>العميل:</span><strong>${esc(s.customerName)}</strong></div>
+          <div class="flex justify-between"><span>الصنف:</span><strong>${esc(s.itemName)}</strong></div>
+          <div class="flex justify-between"><span>الكمية × السعر:</span><strong class="tabular">${s.qty} × ${fmtMoney(s.unitPrice)}</strong></div>
+          ${toNum(s.discount) > 0 ? `<div class="flex justify-between"><span>الخصم:</span><strong class="tabular">${fmtMoney(s.discount)}</strong></div>` : ''}
+          <div class="flex justify-between text-sm font-bold border-t border-[var(--card-border)] pt-2"><span>الإجمالي:</span><span class="tabular">${fmtMoney(s.total)}</span></div>
+          <div class="flex justify-between"><span>المدفوع (${s.payType === 'cash' ? 'كاش' : 'آجل'}):</span><strong class="tabular">${fmtMoney(s.paidAmount)}</strong></div>
+          ${toNum(s.remaining) > 0 ? `<div class="flex justify-between text-[var(--warning)] font-bold"><span>المتبقي:</span><span class="tabular">${fmtMoney(s.remaining)}</span></div>` : ''}
+        </div>
+      `;
+      const plain = `${state.settings.shopName}\nإيصال بيع #${s.saleNo} (${s.date})\nالصنف: ${s.itemName}\nالكمية: ${s.qty} × ${fmtMoney(s.unitPrice)}\nالإجمالي: ${fmtMoney(s.total)}\nالمدفوع: ${fmtMoney(s.paidAmount)}\n${toNum(s.remaining) > 0 ? 'المتبقي: ' + fmtMoney(s.remaining) : 'مسدد بالكامل'}\nشكراً لتعاملكم معنا`;
+      openReceipt(`إيصال بيع #${s.saleNo}`, html, plain, s.customerPhone);
+    }
+
+    function openRepairReceipt(repairId) {
+      const r = state.repairs.find((x) => x.id === repairId);
+      if (!r) return;
+      const st = STATUS_META[r.status] || STATUS_META.received;
+      const total = toNum(r.finalPrice ?? r.estimatedCost);
+      const html = `
+        <div class="text-center border-b border-[var(--card-border)] pb-2">
+          <div class="font-bold text-base">${esc(state.settings.shopName)}</div>
+          <div class="text-xs text-[var(--muted-foreground)]">${esc(state.settings.address)} · <span dir="ltr">${esc(state.settings.phone)}</span></div>
+          <div class="text-xs font-bold mt-1">إيصال صيانة #${r.ticketNo} (${st.label})</div>
+        </div>
+        <div class="space-y-1.5 text-xs">
+          <div class="flex justify-between"><span>العميل:</span><strong>${esc(r.customerName)}</strong></div>
+          <div class="flex justify-between"><span>الهاتف:</span><strong dir="ltr" class="tabular">${esc(r.customerPhone)}</strong></div>
+          <div class="flex justify-between"><span>الجهاز:</span><strong>${esc(r.deviceBrand)} ${esc(r.deviceModel)}</strong></div>
+          <div class="flex justify-between"><span>نوع العطل:</span><strong>${esc(r.faultType)}</strong></div>
+          <div class="pt-1 text-[var(--muted-foreground)]">${esc(r.faultDesc)}</div>
+          <div class="flex justify-between border-t border-[var(--card-border)] pt-2"><span>تاريخ الاستلام:</span><strong class="tabular">${esc(r.receivedDate)}</strong></div>
+          ${r.deliveryDate ? `<div class="flex justify-between"><span>تاريخ التسليم:</span><strong class="tabular">${esc(r.deliveryDate)}</strong></div>` : ''}
+          <div class="flex justify-between"><span>الضمان:</span><strong>${esc(r.warranty || 'بدون ضمان')}</strong></div>
+          <div class="flex justify-between text-sm font-bold border-t border-[var(--card-border)] pt-2"><span>${r.status === 'delivered' ? 'القيمة النهائية:' : 'التكلفة المتوقعة:'}</span><span class="tabular">${fmtMoney(total)}</span></div>
+          <div class="flex justify-between"><span>المدفوع ${r.payType ? `(${r.payType === 'cash' ? 'كاش' : 'آجل'})` : ''}:</span><strong class="tabular">${fmtMoney(r.paidAmount)}</strong></div>
+          ${toNum(r.remaining) > 0 ? `<div class="flex justify-between text-[var(--warning)] font-bold"><span>المتبقي:</span><span class="tabular">${fmtMoney(r.remaining)}</span></div>` : ''}
+        </div>
+      `;
+      const plain = `${state.settings.shopName}\nإيصال صيانة #${r.ticketNo}\nالعميل: ${r.customerName}\nالجهاز: ${r.deviceBrand} ${r.deviceModel}\nالعطل: ${r.faultType} - ${r.faultDesc}\nالحالة: ${st.label}\nتاريخ الاستلام: ${r.receivedDate}${r.deliveryDate ? '\nتاريخ التسليم: ' + r.deliveryDate : ''}\nالقيمة: ${fmtMoney(total)}\nالمدفوع: ${fmtMoney(r.paidAmount)}${toNum(r.remaining) > 0 ? '\nالمتبقي: ' + fmtMoney(r.remaining) : ''}\nالضمان: ${r.warranty || 'بدون ضمان'}`;
+      openReceipt(`إيصال صيانة #${r.ticketNo}`, html, plain, r.customerPhone);
+    }
+
+    // 10. Settings & Backup Modal
+    function openSettingsModal() {
+      openModal({
+        title: 'الإعدادات والنسخ الاحتياطي',
+        bodyHTML: `
+          <div class="space-y-3">
+            <div>
+              <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">اسم المحل (يظهر في الإيصالات)</label>
+              <input id="st-name" class="field" value="${esc(state.settings.shopName)}" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">تليفون المحل</label>
+                <input id="st-phone" dir="ltr" class="field text-right tabular" value="${esc(state.settings.phone)}" />
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">العملة</label>
+                <input id="st-cur" class="field" value="${esc(state.settings.currency)}" />
+              </div>
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-[var(--muted-foreground)] block mb-1">العنوان</label>
+              <input id="st-addr" class="field" value="${esc(state.settings.address)}" />
+            </div>
+            <button type="button" id="st-save" class="btn btn-primary w-full">حفظ إعدادات المحل</button>
+
+            <div class="border-t border-[var(--card-border)] pt-3 space-y-2">
+              <div class="text-xs font-bold">النسخ الاحتياطي للبيانات (مهم للآيفون)</div>
+              <p class="text-xs text-[var(--muted-foreground)]">احفظ نسخة من كل الحسابات والفواتير كملف JSON على جهازك أو iCloud لاسترجاعها في أي وقت.</p>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" id="st-export" class="btn btn-secondary text-xs">${ICONS.download}<span>تصدير نسخة JSON</span></button>
+                <button type="button" id="st-import" class="btn btn-secondary text-xs">${ICONS.upload}<span>استرجاع نسخة JSON</span></button>
+              </div>
+            </div>
+
+            <div class="border-t border-[var(--card-border)] pt-3 space-y-2">
+              <div class="text-xs font-bold text-[var(--error)]">إدارة البيانات</div>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" id="st-clear" class="btn btn-danger text-xs">بدء بسجل فارغ</button>
+                <button type="button" id="st-reset-demo" class="btn btn-ghost text-xs">إعادة البيانات التجريبية</button>
+              </div>
+            </div>
+          </div>
+        `,
+        onMount: (root) => {
+          root.querySelector('#st-save').onclick = () => {
+            state.settings.shopName = root.querySelector('#st-name').value.trim() || 'محل الموبايل';
+            state.settings.phone = root.querySelector('#st-phone').value.trim();
+            state.settings.currency = root.querySelector('#st-cur').value.trim() || 'ج.م';
+            state.settings.address = root.querySelector('#st-addr').value.trim();
+            saveState();
+            closeModal();
+            toast('تم حفظ إعدادات المحل');
+            render();
+          };
+          root.querySelector('#st-export').onclick = () => {
+            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `mobile-shop-backup-${todayISO()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            toast('تم تصدير النسخة الاحتياطية');
+          };
+          root.querySelector('#st-import').onclick = () => {
+            const inp = document.getElementById('import-file-input');
+            inp.value = '';
+            inp.onchange = (e) => {
+              const file = e.target.files?.[0];
+              if (!file) return;
+              const reader = new FileReader();
+              reader.onload = () => {
+                try {
+                  const data = JSON.parse(String(reader.result));
+                  if (!data.settings || !Array.isArray(data.repairs)) throw new Error('invalid');
+                  state = { suppliers: [], inventory: [], sales: [], purchases: [], employees: [], salaryLog: [], ...data };
+                  saveState();
+                  closeModal();
+                  toast('تم استرجاع النسخة الاحتياطية بنجاح');
+                  render();
+                } catch {
+                  toast('ملف النسخة الاحتياطية غير صالح', 'error');
+                }
+              };
+              reader.readAsText(file);
+            };
+            inp.click();
+          };
+          root.querySelector('#st-clear').onclick = () => {
+            confirmAction('هل تريد مسح جميع البيانات الحالية والبدء بسجل فارغ تماماً؟ يُنصح بتصدير نسخة احتياطية أولاً.', () => {
+              state = {
+                settings: { ...state.settings, nextTicketNo: 1001, nextSaleNo: 2001, nextPurchaseNo: 3001 },
+                suppliers: [], inventory: [], sales: [], purchases: [], repairs: [], employees: [], salaryLog: []
+              };
+              saveState();
+              toast('تم تصفير البيانات وبدأ سجل جديد');
+              render();
+            }, 'نعم، ابدأ فارغاً');
+          };
+          root.querySelector('#st-reset-demo').onclick = () => {
+            confirmAction('هل تريد استبدال البيانات الحالية بالبيانات التجريبية؟', () => {
+              state = createSeedState();
+              saveState();
+              toast('تمت استعادة البيانات التجريبية');
+              render();
+            }, 'استعادة التجريبية');
+          };
+        }
+      });
+    }
+
+    // ============ DELETE / HELPERS ============
+    function deleteSale(id) {
+      confirmAction('هل تريد حذف فاتورة البيع؟ (سيتم إرجاع الكمية للمخزن تلقائياً إن كانت مرتبطة بصنف).', () => {
+        const idx = state.sales.findIndex((s) => s.id === id);
+        if (idx === -1) return;
+        const s = state.sales[idx];
+        if (s.itemId) {
+          const inv = state.inventory.find((i) => i.id === s.itemId);
+          if (inv) inv.qty = toNum(inv.qty) + toNum(s.qty);
+        }
+        state.sales.splice(idx, 1);
+        saveState();
+        toast('تم حذف الفاتورة');
+        render();
+      });
+    }
+
+    function deleteRepair(id) {
+      confirmAction('هل تريد حذف تذكرة الصيانة نهائياً؟', () => {
+        state.repairs = state.repairs.filter((r) => r.id !== id);
+        saveState();
+        toast('تم حذف التذكرة');
+        render();
+      });
+    }
+
+    function deleteInventory(id) {
+      confirmAction('هل تريد حذف هذا الصنف من المخزون؟', () => {
+        state.inventory = state.inventory.filter((i) => i.id !== id);
+        saveState();
+        toast('تم حذف الصنف');
+        render();
+      });
+    }
+
+    function deletePurchase(id) {
+      confirmAction('هل تريد حذف فاتورة الشراء؟ (سيتم خصم الكمية من المخزن إن كانت مضافة إليه).', () => {
+        const idx = state.purchases.findIndex((p) => p.id === id);
+        if (idx === -1) return;
+        const p = state.purchases[idx];
+        if (p.itemId) {
+          const inv = state.inventory.find((i) => i.id === p.itemId);
+          if (inv) inv.qty = Math.max(0, toNum(inv.qty) - toNum(p.qty));
+        }
+        if (p.repairId) {
+          const rep = state.repairs.find((r) => r.id === p.repairId);
+          if (rep && Array.isArray(rep.partsUsed)) {
+            rep.partsUsed = rep.partsUsed.filter((pu) => pu.purchaseId !== p.id);
+          }
+        }
+        state.purchases.splice(idx, 1);
+        saveState();
+        toast('تم حذف فاتورة الشراء');
+        render();
+      });
+    }
+
+    function adjustQty(id, delta) {
+      const inv = state.inventory.find((i) => i.id === id);
+      if (!inv) return;
+      inv.qty = Math.max(0, toNum(inv.qty) + delta);
+      saveState();
+      render();
+    }
+
+    function runHomeSearch() {
+      const val = document.getElementById('home-quick-search')?.value || '';
+      ui.repairFilter.q = val;
+      ui.tab = 'repairs';
+      render();
+    }
+
+    // Expose handlers cleanly
+    window._app = {
+      openEmployeeModal, openSalaryModal, deleteSalaryEntry,
+      setTab,
+      closeModal,
+      openSaleModal,
+      openRepairModal,
+      openAddPartToRepairModal,
+      openDeliverModal,
+      openPurchaseModal,
+      openInventoryModal,
+      openSupplierModal,
+      openCollectSaleModal,
+      openCollectRepairModal,
+      openPaySupplierModal,
+      openSaleReceipt,
+      openRepairReceipt,
+      openSettingsModal,
+      deleteSale,
+      deleteRepair,
+      deleteInventory,
+      deletePurchase,
+      adjustQty,
+      runHomeSearch,
+      goToCredits: () => { ui.deliverySubTab = 'credit'; ui.tab = 'delivery'; render(); },
+      goToSuppliers: () => { ui.purchasesSubTab = 'suppliers'; ui.tab = 'purchases'; render(); },
+      filterPurchasesBySupplier: (name) => { ui.purFilter.supplier = name; ui.purchasesSubTab = 'list'; ui.tab = 'purchases'; render(); },
+      setSalesPayFilter: (v) => { ui.salesFilter.payType = v; render(); },
+      resetSalesFilter: () => { ui.salesFilter = { q: '', payType: 'all', date: '' }; render(); },
+      toggleRepairAdv: () => { ui.repairFilter.showAdvanced = !ui.repairFilter.showAdvanced; render(); },
+      setRepairFilter: (k, v) => { ui.repairFilter[k] = v; render(); },
+      resetRepairFilters: () => { ui.repairFilter = { q: '', brand: 'all', faultType: 'all', status: 'all', payType: 'all', dateFrom: '', dateTo: '', showAdvanced: ui.repairFilter.showAdvanced }; render(); },
+      setDeliverySubTab: (v) => { ui.deliverySubTab = v; render(); },
+      setPurchasesSubTab: (v) => { ui.purchasesSubTab = v; render(); },
+      setStockSubTab: (v) => { ui.stockSubTab = v; render(); },
+      setInvFilter: (k, v) => { ui.invFilter[k] = v; render(); },
+      toggleInvLow: () => { ui.invFilter.lowOnly = !ui.invFilter.lowOnly; render(); },
+      setPurFilter: (k, v) => { ui.purFilter[k] = v; render(); }
+    };
+
+    // Export openSettingsModal on global for header button
+    window.openSettingsModal = openSettingsModal;
+
+    // Initial render
+    render();
+  })();
+  </script>
+  <script>
+    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+  </script>
+</body>
+</html>
