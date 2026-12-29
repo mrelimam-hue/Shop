@@ -13,6 +13,9 @@
   <meta name="theme-color" content="#0b6bcb" />
   <link rel="stylesheet" href="./styles.css" />
   
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" crossorigin="anonymous"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" crossorigin="anonymous"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" crossorigin="anonymous"></script>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] min-h-full">
 
@@ -424,6 +427,7 @@
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        pushCloud();
       } catch (e) {
         storageAvailable = false;
         document.getElementById('storage-banner')?.classList.remove('hidden');
@@ -494,6 +498,7 @@
       const root = document.getElementById('modal-root');
       root.classList.add('hidden');
       root.innerHTML = '';
+      setTimeout(applyPending, 0);
     }
 
     function confirmAction(message, onConfirm, confirmLabel = 'تأكيد الحذف') {
@@ -2898,8 +2903,89 @@
     // Export openSettingsModal on global for header button
     window.openSettingsModal = openSettingsModal;
 
+    // ============ CLOUD SYNC ============
+    const LISTS = ['suppliers', 'inventory', 'sales', 'purchases', 'repairs', 'employees', 'salaryLog'];
+    let records = null, known = new Map(), pending = null, ready = false;
+
+    function toMap() {
+      const m = new Map([['settings_main', { k: 'settings', v: JSON.stringify(state.settings) }]]);
+      LISTS.forEach((k) => (state[k] || []).forEach((x) => m.set(`${k}_${x.id}`, { k, v: JSON.stringify(x) })));
+      return m;
+    }
+
+    function pushCloud() {
+      if (!ready) return;
+      const now = toMap(), before = known;
+      known = new Map([...now].map(([id, d]) => [id, d.v]));
+      const fail = () => toast('لم يتم رفع التعديل للسحابة، راجع قواعد الحماية', 'error');
+      now.forEach((d, id) => { if (before.get(id) !== d.v) records.doc(id).set(d).catch(fail); });
+      before.forEach((v, id) => { if (!now.has(id)) records.doc(id).delete().catch(fail); });
+    }
+
+    function applyPending() {
+      if (!pending || !document.getElementById('modal-root').classList.contains('hidden')) return;
+      const docs = pending; pending = null;
+      if (docs.length === known.size && docs.every((d) => known.get(d.id) === d.data().v)) return;
+      const next = { settings: state.settings };
+      LISTS.forEach((k) => { next[k] = []; });
+      known = new Map();
+      [...docs].sort((a, b) => a.id.localeCompare(b.id)).forEach((d) => {
+        const { k, v } = d.data();
+        known.set(d.id, v);
+        if (k === 'settings') next.settings = JSON.parse(v);
+        else if (next[k]) next[k].push(JSON.parse(v));
+      });
+      state = next;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      render();
+    }
+
+    function startCloud() {
+      const gate = document.createElement('div');
+      gate.style.cssText = 'position:fixed;inset:0;z-index:100;background:var(--background);display:flex;align-items:center;justify-content:center;padding:24px';
+      gate.innerHTML = `<form class="space-y-3 w-full max-w-sm"><h2 class="text-lg font-bold text-center">دخول المحل</h2>
+        <input id="lg-email" type="email" class="field" dir="ltr" placeholder="Email" autocomplete="username" required />
+        <input id="lg-pass" type="password" class="field" dir="ltr" placeholder="Password" autocomplete="current-password" required />
+        <button class="btn btn-primary w-full">دخول</button><p id="lg-msg" class="text-xs text-center"></p></form>`;
+      document.body.appendChild(gate);
+      const msg = (t) => { gate.querySelector('#lg-msg').textContent = t; };
+      if (!window.firebase) return msg('افتح التطبيق مرة والنت شغال، وبعدين حدّث الصفحة.');
+      firebase.initializeApp({
+        apiKey: 'AIzaSyA9dkkdVUs1j7ikwIeE0okmhr5CU0Ql__s',
+        authDomain: 'elimam-store-4e541.firebaseapp.com',
+        projectId: 'elimam-store-4e541',
+        appId: '1:436485853589:web:be1e3d3da810e10f6de69c'
+      });
+      const db = firebase.firestore();
+      db.enablePersistence({ synchronizeTabs: true }).catch(() => {});
+      records = db.collection('records');
+      gate.querySelector('form').onsubmit = (e) => {
+        e.preventDefault();
+        msg('جاري الدخول...');
+        firebase.auth().signInWithEmailAndPassword(gate.querySelector('#lg-email').value.trim(), gate.querySelector('#lg-pass').value)
+          .catch(() => msg('تعذر الدخول: راجع الإيميل والباسورد والنت.'));
+      };
+      let stop = null;
+      firebase.auth().onAuthStateChanged((user) => {
+        if (stop) stop();
+        ready = false; known = new Map();
+        if (!user) { gate.style.display = 'flex'; return; }
+        msg('جاري تحميل البيانات...');
+        stop = records.onSnapshot({ includeMetadataChanges: true }, (snap) => {
+          if (!ready && snap.empty && snap.metadata.fromCache) return;
+          const first = !ready;
+          ready = true;
+          gate.style.display = 'none';
+          if (first && snap.empty) return pushCloud();
+          pending = snap.docs;
+          applyPending();
+        }, () => { gate.style.display = 'flex'; msg('مفيش صلاحية. راجع قواعد الحماية في Firebase.'); });
+      });
+    }
+
     // Initial render
     render();
+    startCloud();
   })();
   </script>
   <script>
