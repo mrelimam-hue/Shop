@@ -16,6 +16,14 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" crossorigin="anonymous"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" crossorigin="anonymous"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" crossorigin="anonymous"></script>
+  <style>
+    body.staff .own, body.staff #dl-profit-preview, body.staff div:has(> #sf-cost),
+    body.staff [onclick*="delete"], body.staff [onclick*="openAddPartToRepairModal"],
+    body.staff [onclick*="openSettingsModal"] { display: none !important; }
+    body.staff #mobile-nav-inner { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    #mobile-nav-inner * { font-size: 10px; }
+    .grid-cols-8 { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] min-h-full">
 
@@ -80,7 +88,7 @@
 
   <!-- Mobile Bottom Navigation (iOS style) -->
   <nav id="mobile-nav" class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[var(--card)]/95 backdrop-blur border-t border-[var(--border)] safe-bottom">
-    <div id="mobile-nav-inner" class="grid grid-cols-7 px-0.5 pt-1.5 pb-1"></div>
+    <div id="mobile-nav-inner" class="grid grid-cols-8 px-0.5 pt-1.5 pb-1"></div>
   </nav>
 
   <!-- Modal Container -->
@@ -175,7 +183,8 @@
       { id: 'repairs',   label: 'الصيانة',    icon: ICONS.repair,   subtitle: 'استلام الأجهزة والبحث وقطع الغيار' },
       { id: 'delivery',  label: 'التسليم',    icon: ICONS.delivery, subtitle: 'تسليم الأجهزة كاش أو آجل والتحصيل' },
       { id: 'stock',     label: 'المخزن',     icon: ICONS.stock,    subtitle: 'المخزون (إكسسوارات وقطع غيار) والنواقص' },
-      { id: 'salaries', label: 'الرواتب', icon: ICONS.wallet, subtitle: 'الموظفين والسلف والمرتبات' }
+      { id: 'salaries', label: 'الرواتب', icon: ICONS.wallet, subtitle: 'الموظفين والسلف والمرتبات' },
+      { id: 'journal', label: 'اليومية', icon: ICONS.wallet, subtitle: 'دفتر اليومية والمصروفات النثرية' }
     ];
 
     // Utilities
@@ -414,7 +423,8 @@
           purchases: Array.isArray(parsed.purchases) ? parsed.purchases : [],
           repairs: Array.isArray(parsed.repairs) ? parsed.repairs : [],
           employees: Array.isArray(parsed.employees) ? parsed.employees : [],
-          salaryLog: Array.isArray(parsed.salaryLog) ? parsed.salaryLog : []
+          salaryLog: Array.isArray(parsed.salaryLog) ? parsed.salaryLog : [],
+          expenses: Array.isArray(parsed.expenses) ? parsed.expenses : []
         };
       } catch (e) {
         storageAvailable = false;
@@ -567,7 +577,7 @@
 
       const customerReceivables = salesCreditDue + repairCreditDue;
       const salariesPaid = (state.salaryLog || []).filter((x) => x.type === 'salary' || x.type === 'advance').reduce((s, x) => s + toNum(x.amount), 0);
-      const netProfit = salesProfit + repairProfit - salariesPaid;
+      const netProfit = salesProfit + repairProfit - salariesPaid - (state.expenses || []).reduce((s, x) => s + toNum(x.amount), 0);
 
       return {
         salesTotal, salesToday, salesCash, salesCreditDue, salesProfit,
@@ -645,6 +655,10 @@
         hBtn.classList.remove('hidden'); hBtn.classList.add('sm:inline-flex');
         hBtn.innerHTML = `${ICONS.plus}<span>موظف جديد</span>`;
         hBtn.onclick = () => openEmployeeModal();
+      } else if (ui.tab === 'journal') {
+        hBtn.classList.remove('hidden'); hBtn.classList.add('sm:inline-flex');
+        hBtn.innerHTML = `${ICONS.plus}<span>مصروف</span>`;
+        hBtn.onclick = () => openExpenseModal();
       } else if (ui.tab === 'stock') {
         hBtn.classList.remove('hidden'); hBtn.classList.add('sm:inline-flex');
         hBtn.innerHTML = `${ICONS.plus}<span>إضافة صنف للمخزون</span>`;
@@ -707,7 +721,7 @@
           <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 space-y-1">
             <div class="text-xs text-[var(--muted-foreground)]">صافي الربح التقديري</div>
             <div class="text-lg font-bold tabular text-[var(--success)]">${fmtMoney(m.netProfit)}</div>
-            <div class="text-xs text-[var(--muted-foreground)] tabular">إكسسوار: ${fmtMoney(m.salesProfit)} · صيانة: ${fmtMoney(m.repairProfit)} · بعد خصم الرواتب</div>
+            <div class="text-xs text-[var(--muted-foreground)] tabular">إكسسوار: ${fmtMoney(m.salesProfit)} · صيانة: ${fmtMoney(m.repairProfit)} · بعد خصم الرواتب والمصروفات</div>
           </div>
           <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 space-y-1">
             <div class="text-xs text-[var(--muted-foreground)]">قيمة المخزون الحالي</div>
@@ -890,7 +904,7 @@
                     </div>
                     <div class="text-left shrink-0">
                       <div class="text-base font-bold tabular">${fmtMoney(s.total)}</div>
-                      <div class="text-xs tabular text-[var(--success)]">ربح: ${fmtMoney(profit)}</div>
+                      <div class="own text-xs tabular text-[var(--success)]">ربح: ${fmtMoney(profit)}</div>
                     </div>
                   </div>
                   <div class="flex items-center justify-between gap-2 pt-2 border-t border-[var(--card-border)] flex-wrap">
@@ -1057,8 +1071,8 @@
             </div>
             <div class="text-left shrink-0">
               <div class="text-base font-bold tabular">${fmtMoney(price)}</div>
-              <div class="text-xs tabular text-[var(--muted-foreground)]">قطع: ${fmtMoney(partsCost)}</div>
-              <div class="text-xs tabular ${profit >= 0 ? 'text-[var(--success)]' : 'text-[var(--error)]'}">صافي: ${fmtMoney(profit)}</div>
+              <div class="own text-xs tabular text-[var(--muted-foreground)]">قطع: ${fmtMoney(partsCost)}</div>
+              <div class="own text-xs tabular ${profit >= 0 ? 'text-[var(--success)]' : 'text-[var(--error)]'}">صافي: ${fmtMoney(profit)}</div>
             </div>
           </div>
 
@@ -1431,6 +1445,7 @@
       else if (ui.tab === 'repairs') el.innerHTML = renderRepairs();
       else if (ui.tab === 'delivery') el.innerHTML = renderDelivery();
       else if (ui.tab === 'salaries') el.innerHTML = renderSalaries();
+      else if (ui.tab === 'journal') el.innerHTML = renderJournal();
       else el.innerHTML = renderStock();
 
       bindViewEvents();
@@ -1481,6 +1496,8 @@
         patchListOnly(renderStock(), ['inv-list']);
       });
 
+      const jd = document.getElementById('jr-date');
+      if (jd) jd.addEventListener('change', (e) => { ui.jrDate = e.target.value; render(); });
       const sm = document.getElementById('sal-month');
       if (sm) sm.addEventListener('change', (e) => { ui.salMonth = e.target.value; render(); });
 
@@ -1560,6 +1577,51 @@
     function deleteSalaryEntry(id) {
       confirmAction('هل تريد حذف هذه الحركة؟', () => {
         state.salaryLog = state.salaryLog.filter((x) => x.id !== id);
+        saveState();
+        render();
+      });
+    }
+
+    // ============ JOURNAL ============
+    function renderJournal() {
+      const day = ui.jrDate || (ui.jrDate = todayISO());
+      const rows = [];
+      const pays = (list, sign, label) => (list || []).forEach((x) => (x.payments || []).forEach((p) => {
+        if (p.date === day) rows.push({ sign, text: `${label(x)} ${p.note || ''}`, amount: toNum(p.amount) });
+      }));
+      pays(state.sales, 1, (x) => `بيع: ${x.itemName} ×${x.qty}`);
+      pays(state.repairs, 1, (x) => `صيانة #${x.ticketNo} ${x.customerName}`);
+      pays(state.purchases, -1, (x) => `مشتريات: ${x.supplierName}`);
+      (state.expenses || []).filter((x) => x.date === day).forEach((x) => rows.push({ sign: -1, text: `مصروف: ${x.note}`, amount: toNum(x.amount), id: x.id }));
+      (state.salaryLog || []).filter((x) => x.date === day && (x.type === 'salary' || x.type === 'advance')).forEach((x) =>
+        rows.push({ sign: -1, text: `${SAL_TYPES[x.type]}: ${state.employees.find((e) => e.id === x.empId)?.name || ''}`, amount: toNum(x.amount) }));
+      const total = (n) => rows.filter((r) => r.sign === n).reduce((s, r) => s + r.amount, 0);
+      const sold = state.sales.filter((x) => x.date === day).reduce((s, x) => s + toNum(x.paidAmount) + toNum(x.remaining), 0);
+      return `<div class="flex gap-2"><input id="jr-date" type="date" class="field" value="${esc(day)}" /><button onclick="window._app.openExpenseModal()" class="btn btn-primary shrink-0">${ICONS.plus}<span>مصروف نثري</span></button></div>
+        <div class="${CARD} text-sm tabular"><div>مبيعات اليوم (كاش وآجل): <strong>${fmtMoney(sold)}</strong></div><div class="text-[var(--success)]">الوارد للدرج: ${fmtMoney(total(1))}</div><div class="text-[var(--danger)]">المنصرف: ${fmtMoney(total(-1))}</div><div class="font-bold">صافي اليوم: ${fmtMoney(total(1) - total(-1))}</div></div>
+        <div class="${CARD}">${rows.map((r) => `<div class="flex justify-between items-center gap-2 text-xs border-b border-[var(--card-border)] pb-1"><span>${esc(r.text)}</span><span class="flex items-center gap-1.5 tabular shrink-0">${r.sign > 0 ? '+' : '−'} ${fmtMoney(r.amount)}${r.id ? `<button onclick="window._app.deleteExpense('${esc(r.id)}')" class="btn btn-danger btn-sm">${ICONS.trash}</button>` : ''}</span></div>`).join('') || '<p class="text-sm text-center">مفيش حركات في اليوم ده.</p>'}</div>`;
+    }
+
+    function openExpenseModal() {
+      openModal({
+        title: 'مصروف نثري',
+        bodyHTML: salField('ex-note', 'البيان', '') + salField('ex-amount', 'المبلغ', 'type="number" inputmode="decimal" min="0"') + salField('ex-date', 'التاريخ', `type="date" value="${esc(ui.jrDate || todayISO())}"`),
+        footerHTML: salFooter,
+        onMount: (root) => {
+          root.querySelector('#sl-save').onclick = () => {
+            const note = root.querySelector('#ex-note').value.trim();
+            const amount = toNum(root.querySelector('#ex-amount').value);
+            if (!note || amount <= 0) return toast('اكتب البيان والمبلغ', 'error');
+            (state.expenses ||= []).push({ id: uid('exp'), note, amount, date: root.querySelector('#ex-date').value || todayISO() });
+            salDone();
+          };
+        }
+      });
+    }
+
+    function deleteExpense(id) {
+      confirmAction('هل تريد حذف هذا المصروف؟', () => {
+        state.expenses = state.expenses.filter((x) => x.id !== id);
         saveState();
         render();
       });
@@ -2062,7 +2124,7 @@
           <div class="rounded-xl p-3 tint-muted text-xs space-y-1">
             <div><strong class="text-[var(--foreground)]">${esc(r.deviceBrand)} ${esc(r.deviceModel)}</strong> — ${esc(r.faultType)}</div>
             <div>العميل: <strong class="text-[var(--foreground)]">${esc(r.customerName)}</strong> · <span dir="ltr" class="tabular">${esc(r.customerPhone)}</span></div>
-            <div class="tabular">تكلفة قطع الغيار: <strong>${fmtMoney(partsCost)}</strong> · المدفوع سابقاً (عربون): <strong>${fmtMoney(prevPaid)}</strong></div>
+            <div class="own tabular">تكلفة قطع الغيار: <strong>${fmtMoney(partsCost)}</strong> · المدفوع سابقاً (عربون): <strong>${fmtMoney(prevPaid)}</strong></div>
           </div>
 
           <div class="grid grid-cols-2 gap-2.5">
@@ -2862,7 +2924,7 @@
 
     // Expose handlers cleanly
     window._app = {
-      openEmployeeModal, openSalaryModal, deleteSalaryEntry,
+      openEmployeeModal, openSalaryModal, deleteSalaryEntry, openExpenseModal, deleteExpense,
       setTab,
       closeModal,
       openSaleModal,
@@ -2904,39 +2966,82 @@
     window.openSettingsModal = openSettingsModal;
 
     // ============ CLOUD SYNC ============
-    const LISTS = ['suppliers', 'inventory', 'sales', 'purchases', 'repairs', 'employees', 'salaryLog'];
-    let records = null, known = new Map(), pending = null, ready = false;
+    const LISTS = ['suppliers', 'inventory', 'sales', 'purchases', 'repairs', 'employees', 'salaryLog', 'expenses'];
+    const OWNER = 'mr.elimam@gmail.com';
+    const SECRET = { inventory: ['cost', 'supplierName'], sales: ['unitCost'], repairs: ['partsUsed'] };
+    const OWNER_ONLY = ['suppliers', 'purchases', 'employees', 'salaryLog', 'expenses'];
+    let cloud = null, isStaff = false, known = new Map(), pending = null, ready = false, timer = 0;
 
     function toMap() {
-      const m = new Map([['settings_main', { k: 'settings', v: JSON.stringify(state.settings) }]]);
-      LISTS.forEach((k) => (state[k] || []).forEach((x) => m.set(`${k}_${x.id}`, { k, v: JSON.stringify(x) })));
+      const m = new Map();
+      const add = (col, id, k, o) => m.set(`${col}/${id}`, { k, v: JSON.stringify(o) });
+      add('records', 'settings_main', 'settings', state.settings);
+      LISTS.forEach((k) => (state[k] || []).forEach((x) => {
+        const id = `${k}_${x.id}`;
+        if (OWNER_ONLY.includes(k)) { if (!isStaff) add('private', id, k, x); return; }
+        const open = { ...x }, hidden = {};
+        (SECRET[k] || []).forEach((f) => { if (f in open) { hidden[f] = open[f]; delete open[f]; } });
+        add('records', id, k, open);
+        if (!isStaff && Object.keys(hidden).length) add('private', id, k, hidden);
+      }));
       return m;
     }
 
     function pushCloud() {
       if (!ready) return;
-      const now = toMap(), before = known;
-      known = new Map([...now].map(([id, d]) => [id, d.v]));
-      const fail = () => toast('لم يتم رفع التعديل للسحابة، راجع قواعد الحماية', 'error');
-      now.forEach((d, id) => { if (before.get(id) !== d.v) records.doc(id).set(d).catch(fail); });
-      before.forEach((v, id) => { if (!now.has(id)) records.doc(id).delete().catch(fail); });
+      pending = null;
+      const now = toMap(), ops = [];
+      now.forEach((d, key) => { if (known.get(key) !== d.v) ops.push([key, d]); });
+      if (!isStaff) known.forEach((v, key) => { if (!now.has(key)) ops.push([key, null]); });
+      known = new Map([...now].map(([key, d]) => [key, d.v]));
+      for (let i = 0; i < ops.length; i += 400) {
+        const batch = cloud.batch();
+        ops.slice(i, i + 400).forEach(([key, d]) => { const ref = cloud.doc(key); if (d) batch.set(ref, d); else batch.delete(ref); });
+        batch.commit().catch(() => toast('لم يتم رفع التعديل للسحابة، راجع قواعد الحماية', 'error'));
+      }
     }
 
     function applyPending() {
       if (!pending || !document.getElementById('modal-root').classList.contains('hidden')) return;
       const docs = pending; pending = null;
-      if (docs.length === known.size && docs.every((d) => known.get(d.id) === d.data().v)) return;
+      if (docs.length === known.size && docs.every(([key, d]) => known.get(key) === d.v)) return;
+      const items = new Map();
+      known = new Map();
+      docs.forEach(([key, d]) => {
+        known.set(key, d.v);
+        const id = key.slice(key.indexOf('/') + 1);
+        const item = items.get(id) || { k: d.k, o: {} };
+        const data = JSON.parse(d.v);
+        item.o = key.startsWith('private/') ? { ...item.o, ...data } : { ...data, ...item.o };
+        items.set(id, item);
+      });
       const next = { settings: state.settings };
       LISTS.forEach((k) => { next[k] = []; });
-      known = new Map();
-      [...docs].sort((a, b) => a.id.localeCompare(b.id)).forEach((d) => {
-        const { k, v } = d.data();
-        known.set(d.id, v);
-        if (k === 'settings') next.settings = JSON.parse(v);
-        else if (next[k]) next[k].push(JSON.parse(v));
+      [...items.keys()].sort().forEach((id) => {
+        const { k, o } = items.get(id);
+        if (k === 'settings') next.settings = o;
+        else if (next[k] && o.id) next[k].push(o);
       });
+      if (!isStaff) {
+        next.repairs.forEach((r) => { if (!r.partsUsed) r.partsUsed = []; });
+        next.sales.forEach((x) => {
+          if (x.unitCost === undefined) x.unitCost = toNum(next.inventory.find((i) => i.id === x.itemId)?.cost);
+        });
+      }
       state = next;
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      render();
+      if (!isStaff) pushCloud();
+    }
+
+    function setStaffView() {
+      isStaff = true;
+      localStorage.removeItem(STORAGE_KEY);
+      state = { settings: { ...state.settings } };
+      LISTS.forEach((k) => { state[k] = []; });
+      NAV_ITEMS.splice(0, NAV_ITEMS.length, ...NAV_ITEMS.filter((n) => ['sales', 'repairs', 'delivery'].includes(n.id)));
+      document.body.classList.add('staff');
+      ui.tab = 'repairs';
       render();
     }
 
@@ -2958,28 +3063,51 @@
       });
       const db = firebase.firestore();
       db.enablePersistence({ synchronizeTabs: true }).catch(() => {});
-      records = db.collection('records');
+      cloud = db;
       gate.querySelector('form').onsubmit = (e) => {
         e.preventDefault();
         msg('جاري الدخول...');
         firebase.auth().signInWithEmailAndPassword(gate.querySelector('#lg-email').value.trim(), gate.querySelector('#lg-pass').value)
           .catch(() => msg('تعذر الدخول: راجع الإيميل والباسورد والنت.'));
       };
-      let stop = null;
+      let stops = [], signedIn = false;
       firebase.auth().onAuthStateChanged((user) => {
-        if (stop) stop();
+        stops.forEach((f) => f()); stops = [];
         ready = false; known = new Map();
-        if (!user) { gate.style.display = 'flex'; return; }
+        if (!user) { if (signedIn) return location.reload(); gate.style.display = 'flex'; return; }
+        signedIn = true;
         msg('جاري تحميل البيانات...');
-        stop = records.onSnapshot({ includeMetadataChanges: true }, (snap) => {
+        if (user.email !== OWNER) setStaffView();
+        const out = document.createElement('button');
+        out.className = 'btn btn-ghost btn-sm';
+        out.textContent = 'تبديل المستخدم';
+        out.onclick = async () => {
+          if (!navigator.onLine) return toast('وصل النت الأول علشان التعديلات تترفع', 'error');
+          out.disabled = true;
+          await db.waitForPendingWrites();
+          signedIn = false;
+          stops.forEach((f) => f()); stops = [];
+          await firebase.auth().signOut();
+          await db.terminate();
+          await db.clearPersistence().catch(() => {});
+          localStorage.removeItem(STORAGE_KEY);
+          location.reload();
+        };
+        document.getElementById('header-primary-btn').parentNode.appendChild(out);
+        const cols = isStaff ? ['records'] : ['records', 'private'], got = {};
+        stops = cols.map((col) => db.collection(col).onSnapshot({ includeMetadataChanges: true }, (snap) => {
           if (!ready && snap.empty && snap.metadata.fromCache) return;
+          got[col] = snap.docs.map((d) => [`${col}/${d.id}`, d.data()]);
+          if (cols.some((c) => !got[c])) return;
+          const all = cols.flatMap((c) => got[c]);
           const first = !ready;
           ready = true;
           gate.style.display = 'none';
-          if (first && snap.empty) return pushCloud();
-          pending = snap.docs;
-          applyPending();
-        }, () => { gate.style.display = 'flex'; msg('مفيش صلاحية. راجع قواعد الحماية في Firebase.'); });
+          if (first && !all.length) return pushCloud();
+          pending = all;
+          clearTimeout(timer);
+          timer = setTimeout(applyPending, 400);
+        }, () => { gate.style.display = 'flex'; msg('مفيش صلاحية. راجع قواعد الحماية في Firebase.'); }));
       });
     }
 
